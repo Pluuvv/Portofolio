@@ -242,7 +242,7 @@ export default function Hero() {
               }}
             >
               <img
-                src="./assets/hero-portrait.webp"
+                src={`${import.meta.env.BASE_URL}assets/hero-portrait.webp`}
                 alt="Yanuar Arifin Ilham"
                 loading="lazy"
                 decoding="async"

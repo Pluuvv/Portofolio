@@ -15,7 +15,7 @@ export const galleryCategories = [
 
 const base = import.meta.env.BASE_URL;
 
-export const photoGallery = Array.from({ length: 8 }, (_, i) => ({
+export const photoGallery = Array.from({ length: 34 }, (_, i) => ({
   id: i + 1,
   src: `${base}assets/photos/${i + 1}.webp`,
   alt: `Photography â€” ${i + 1}`,
@@ -187,5 +187,6 @@ export const motionGallery = [
     color: "#F97316",
   },
 ];
+
 
 
