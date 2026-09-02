@@ -12,10 +12,15 @@
 }
 
 :root {
-  --color-base: #050505;
-  --color-surface: #111111;
-  --color-blue: #3B82F6;
-  --color-orange: #F97316;
+  --bg: #080808;
+  --surface-1: #111111;
+  --surface-2: #181818;
+  --border: rgba(255,255,255,0.08);
+  --border-hover: rgba(255,255,255,0.16);
+  --text-primary: #f0f0f0;
+  --text-secondary: rgba(240,240,240,0.5);
+  --text-dim: rgba(240,240,240,0.28);
+  --accent: #3B82F6;
 }
 
 html {
@@ -26,135 +31,155 @@ html {
 }
 
 body {
-  background-color: #050505;
-  color: #ffffff;
-  font-family: 'DM Sans', 'Inter', system-ui, sans-serif;
+  background-color: var(--bg);
+  color: var(--text-primary);
+  font-family: 'DM Sans', system-ui, sans-serif;
   overflow-x: hidden;
+  font-size: 16px;
+  line-height: 1.6;
 }
 
 /* ============================================
    SCROLLBAR
    ============================================ */
-::-webkit-scrollbar {
-  width: 3px;
-}
-::-webkit-scrollbar-track {
-  background: #050505;
-}
-::-webkit-scrollbar-thumb {
-  background: rgba(255,255,255,0.1);
-  border-radius: 4px;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: rgba(255,255,255,0.2);
-}
+::-webkit-scrollbar { width: 3px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.12); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.22); }
+
+::selection { background: rgba(59,130,246,0.22); color: #fff; }
 
 /* ============================================
-   SELECTION
-   ============================================ */
-::selection {
-  background: rgba(59, 130, 246, 0.25);
-  color: white;
-}
-
-/* ============================================
-   TYPOGRAPHY
+   TYPOGRAPHY SYSTEM
    ============================================ */
 .font-display {
   font-family: 'Satoshi', 'DM Sans', system-ui, sans-serif;
   font-feature-settings: "ss01" 1, "ss02" 1;
 }
 
-/* Accent: single solid colour — no gradient fills */
-.text-accent {
-  color: #3B82F6;
-}
-
-.text-accent-dim {
-  color: rgba(59, 130, 246, 0.75);
-}
-
-/* ============================================
-   SURFACE / CARD STYLES
-   No glassmorphism, no colored borders
-   ============================================ */
-.surface {
-  background: rgba(255,255,255,0.025);
-  border: 1px solid rgba(255,255,255,0.07);
-  border-radius: 14px;
-}
-
-.surface-raised {
-  background: rgba(255,255,255,0.04);
-  border: 1px solid rgba(255,255,255,0.1);
-  border-radius: 14px;
-}
-
-/* Legacy glass alias — keeps old references working */
-.glass {
-  background: rgba(255,255,255,0.025);
-  border: 1px solid rgba(255,255,255,0.07);
-}
-
-.glass-strong {
-  background: rgba(14, 14, 14, 0.92);
-  border: 1px solid rgba(255,255,255,0.09);
-}
-
-/* ============================================
-   SECTION SPACING
-   ============================================ */
-.section-padding {
-  padding: 112px 0;
-}
-
 .section-title {
   font-family: 'Satoshi', 'DM Sans', sans-serif;
-  font-size: clamp(2.2rem, 4.5vw, 3.5rem);
+  font-size: clamp(2rem, 4vw, 3.25rem);
   font-weight: 800;
-  letter-spacing: -0.035em;
-  line-height: 1.07;
+  letter-spacing: -0.03em;
+  line-height: 1.08;
+  color: var(--text-primary);
 }
 
-.section-subtitle {
-  font-size: 0.75rem;
-  font-weight: 600;
-  letter-spacing: 0.14em;
+.section-label {
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: rgba(255,255,255,0.35);
+  color: var(--text-dim);
 }
 
+/* Accent — single solid blue, no gradients */
+.text-accent { color: var(--accent); }
+
 /* ============================================
-   GRID PATTERN — very subtle, structural not decorative
+   LAYOUT
    ============================================ */
-.grid-pattern {
-  background-image:
-    linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
-  background-size: 64px 64px;
+.section-padding { padding: 108px 0; }
+
+/* ============================================
+   SURFACE SYSTEM
+   Clean, solid, no blur/frosted glass
+   ============================================ */
+
+/* Level 1 — barely-there tint on page bg */
+.surface {
+  background: var(--surface-1);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+/* Level 2 — slightly raised */
+.surface-2 {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+/* Hover state — border brightens only, no glow */
+.surface-interactive {
+  background: var(--surface-1);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+.surface-interactive:hover {
+  border-color: var(--border-hover);
+  background: var(--surface-2);
+}
+
+/* Alias kept so old .glass/.glass-strong references don't break */
+.glass { background: var(--surface-1); border: 1px solid var(--border); }
+.glass-strong { background: rgba(10,10,10,0.96); border: 1px solid var(--border); }
+
+/* ============================================
+   NAV PILL (scrolled state)
+   ============================================ */
+.nav-pill {
+  background: rgba(10,10,10,0.92);
+  border: 1px solid rgba(255,255,255,0.09);
+  border-radius: 16px;
 }
 
 /* ============================================
-   SKILL CHIPS
+   DIVIDER
+   ============================================ */
+.divider {
+  width: 100%;
+  height: 1px;
+  background: var(--border);
+}
+
+/* ============================================
+   SKILL CHIPS — flat, no rounded-full pill
    ============================================ */
 .chip {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 5px 12px;
+  padding: 5px 10px;
   border-radius: 6px;
-  font-size: 0.8rem;
+  font-size: 0.78rem;
   font-weight: 500;
-  border: 1px solid rgba(255,255,255,0.09);
-  background: rgba(255,255,255,0.03);
-  color: rgba(255,255,255,0.65);
-  transition: border-color 0.2s ease, color 0.2s ease;
+  letter-spacing: 0.01em;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text-secondary);
+  transition: border-color 0.18s ease, color 0.18s ease;
   white-space: nowrap;
 }
-
 .chip:hover {
-  border-color: rgba(255,255,255,0.18);
-  color: rgba(255,255,255,0.9);
+  border-color: var(--border-hover);
+  color: var(--text-primary);
+}
+
+/* ============================================
+   CARD — used for project/discipline cards
+   ============================================ */
+.card-base {
+  background: var(--surface-1);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+.card-base:hover {
+  border-color: var(--border-hover);
+  background: var(--surface-2);
+}
+
+/* ============================================
+   GRID PATTERN — structural, very faint
+   ============================================ */
+.grid-pattern {
+  background-image:
+    linear-gradient(rgba(255,255,255,0.018) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.018) 1px, transparent 1px);
+  background-size: 72px 72px;
 }
 
 /* ============================================
@@ -162,44 +187,26 @@ body {
    ============================================ */
 .timeline-line {
   width: 1px;
-  background: rgba(255,255,255,0.08);
+  background: var(--border);
 }
 
 /* ============================================
-   ANIMATIONS — restrained, functional
+   ANIMATIONS — minimal, purposeful
    ============================================ */
-@keyframes float {
-  0%, 100% { transform: translateY(0px); }
-  50% { transform: translateY(-12px); }
-}
-
 @keyframes shimmer {
-  0% { background-position: -200% center; }
-  100% { background-position: 200% center; }
+  0%   { background-position: -200% center; }
+  100% { background-position:  200% center; }
 }
-
-.animate-float { animation: float 8s ease-in-out infinite; }
 
 .animate-shimmer {
   background: linear-gradient(90deg, transparent, rgba(255,255,255,0.04), transparent);
   background-size: 200% 100%;
-  animation: shimmer 2s linear infinite;
+  animation: shimmer 1.8s linear infinite;
 }
 
 /* ============================================
-   BENTO GRID
-   ============================================ */
-.bento-grid {
-  display: grid;
-  grid-template-columns: repeat(12, 1fr);
-  gap: 16px;
-}
-
-/* ============================================
-   RESPONSIVE HELPERS
+   RESPONSIVE
    ============================================ */
 @media (max-width: 768px) {
-  .section-padding {
-    padding: 72px 0;
-  }
+  .section-padding { padding: 72px 0; }
 }

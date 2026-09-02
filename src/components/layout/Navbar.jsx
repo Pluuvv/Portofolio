@@ -58,8 +58,8 @@ export default function Navbar() {
               flex items-center justify-between px-6 py-4
               transition-all duration-500
               ${scrolled
-                ? 'mx-4 md:mx-auto md:max-w-5xl rounded-2xl glass-strong border border-white/10 shadow-[0_8px_32px_rgba(0,0,0,0.4)]'
-                : 'bg-gradient-to-b from-base/80 to-transparent border-b border-white/0'
+                ? 'mx-4 md:mx-auto md:max-w-5xl nav-pill shadow-[0_4px_24px_rgba(0,0,0,0.5)]'
+                : 'bg-gradient-to-b from-[rgba(8,8,8,0.7)] to-transparent'
               }
             `}
           >

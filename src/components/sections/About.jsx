@@ -7,8 +7,8 @@ const sectionVariants = {
 }
 
 const itemUp = {
-  hidden: { opacity: 0, y: 50, filter: 'blur(8px)' },
-  show: { opacity: 1, y: 0, filter: 'blur(0px)', transition: { duration: 0.8, ease: [0.34, 1.56, 0.64, 1] } },
+  hidden: { opacity: 0, y: 24 },
+  show: { opacity: 1, y: 0, transition: { duration: 0.55, ease: [0.25, 0.46, 0.45, 0.94] } },
 }
 
 // ============================================================
@@ -50,8 +50,8 @@ export default function About() {
             <motion.div variants={itemUp} className="flex flex-col gap-4">
               <span className="section-subtitle">About</span>
               <h2 className="section-title font-display">
-                Design, Code,<br />
-                <span className="text-gradient-blue">and Everything In Between</span>
+                Design, Code,
+                <br />and Everything In Between
               </h2>
             </motion.div>
 
@@ -91,7 +91,7 @@ export default function About() {
               ].map((tag) => (
                 <span
                   key={tag}
-                  className="px-4 py-2 rounded-full text-sm font-medium glass border border-white/10 text-white/65"
+                  className="chip"
                 >
                   {tag}
                 </span>
@@ -136,7 +136,7 @@ export default function About() {
             {/* Working approach — replaces emoji traits panel */}
             <motion.div
               variants={itemUp}
-              className="glass border border-white/07 rounded-2xl p-6 mt-1"
+              className="surface p-6 mt-1"
             >
               <p className="text-xs font-semibold uppercase tracking-widest text-white/30 mb-5">
                 Working Approach

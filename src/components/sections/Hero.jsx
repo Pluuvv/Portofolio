@@ -1,12 +1,5 @@
 import { motion, useScroll, useTransform } from "framer-motion";
-import {
-  ArrowDown,
-  Download,
-  MapPin,
-  Briefcase,
-  Target,
-  CheckCircle2,
-} from "lucide-react";
+import { ArrowDown, Download } from "lucide-react";
 import { useRef } from "react";
 import MagneticButton from "../ui/MagneticButton";
 
@@ -29,12 +22,11 @@ const containerVariants = {
 };
 
 const itemVariants = {
-  hidden: { opacity: 0, y: 40, filter: "blur(10px)" },
+  hidden: { opacity: 0, y: 20 },
   show: {
     opacity: 1,
     y: 0,
-    filter: "blur(0px)",
-    transition: { duration: 0.8, ease: [0.34, 1.56, 0.64, 1] },
+    transition: { duration: 0.55, ease: [0.25, 0.46, 0.45, 0.94] },
   },
 };
 
