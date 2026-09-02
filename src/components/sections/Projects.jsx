@@ -4,20 +4,15 @@ import { useInView } from 'react-intersection-observer'
 import { Github, ExternalLink, FileText, ChevronLeft, ChevronRight, Images } from 'lucide-react'
 import { projects } from '../../data/projects'
 
-const accentColors = {
-  blue:   { glow: 'rgba(59,130,246,0.10)',  border: 'rgba(59,130,246,0.25)',  text: '#60A5FA' },
-  purple: { glow: 'rgba(139,92,246,0.10)',  border: 'rgba(139,92,246,0.25)',  text: '#A78BFA' },
-  orange: { glow: 'rgba(249,115,22,0.10)',  border: 'rgba(249,115,22,0.25)',  text: '#FB923C' },
-}
+
 
 // ============================================================
 // SCREENSHOT CAROUSEL
 // ============================================================
-function ScreenshotCarousel({ screenshots, thumbnail, title, large, accentColor }) {
+function ScreenshotCarousel({ screenshots, thumbnail, title }) {
   const slides = screenshots?.length > 0 ? screenshots : thumbnail ? [{ src: thumbnail, caption: title }] : null
   const [idx, setIdx] = useState(0)
   const [paused, setPaused] = useState(false)
-  const accent = accentColors[accentColor] || accentColors.blue
 
   const next = useCallback(() => setIdx(i => (i + 1) % slides.length), [slides?.length])
   const prev = useCallback(() => setIdx(i => (i - 1 + slides.length) % slides.length), [slides?.length])
@@ -106,7 +101,7 @@ function ScreenshotCarousel({ screenshots, thumbnail, title, large, accentColor 
                 style={{
                   width: i === idx ? '16px' : '5px',
                   height: '5px',
-                  background: i === idx ? accent.text : 'rgba(255,255,255,0.35)',
+                  background: i === idx ? 'rgba(255,255,255,0.9)' : 'rgba(255,255,255,0.25)',
                 }}
               />
             ))}
@@ -130,24 +125,24 @@ function ScreenshotCarousel({ screenshots, thumbnail, title, large, accentColor 
 function ProjectCard({ project, index, large = false }) {
   const { ref, inView } = useInView({ threshold: 0.08, triggerOnce: true })
   const [hovered, setHovered] = useState(false)
-  const accent = accentColors[project.accentColor] || accentColors.blue
+  const accentText = project.accentColor === 'orange' ? '#FB923C' : project.accentColor === 'purple' ? '#A78BFA' : '#60A5FA'
   const hasLinks = project.github || project.demo || project.caseStudy
 
   return (
     <motion.article
       ref={ref}
-      initial={{ opacity: 0, y: 40, filter: 'blur(6px)' }}
-      animate={inView ? { opacity: 1, y: 0, filter: 'blur(0px)' } : {}}
-      transition={{ duration: 0.7, delay: index * 0.08, ease: [0.34, 1.56, 0.64, 1] }}
+      initial={{ opacity: 0, y: 20 }}
+      animate={inView ? { opacity: 1, y: 0 } : {}}
+      transition={{ duration: 0.5, delay: index * 0.06, ease: [0.25, 0.46, 0.45, 0.94] }}
       onHoverStart={() => setHovered(true)}
       onHoverEnd={() => setHovered(false)}
       whileHover={{ y: -6 }}
       className="group relative rounded-2xl overflow-hidden flex flex-col h-full"
       style={{
-        background: 'rgba(255,255,255,0.022)',
-        border: `1px solid ${hovered ? accent.border : 'rgba(255,255,255,0.07)'}`,
-        boxShadow: hovered ? `0 20px 50px rgba(0,0,0,0.5), 0 0 0 1px ${accent.border}` : 'none',
-        transition: 'border-color 0.3s ease, box-shadow 0.3s ease',
+        background: 'rgba(255,255,255,0.025)',
+        border: `1px solid ${hovered ? 'rgba(255,255,255,0.14)' : 'rgba(255,255,255,0.07)'}`,
+        boxShadow: hovered ? '0 16px 40px rgba(0,0,0,0.45)' : 'none',
+        transition: 'border-color 0.25s ease, box-shadow 0.25s ease',
       }}
       aria-label={`Project: ${project.title}`}
     >
@@ -176,7 +171,7 @@ function ProjectCard({ project, index, large = false }) {
           >
             {project.title}
           </h3>
-          <p className="text-sm font-medium" style={{ color: accent.text }}>{project.subtitle}</p>
+          <p className="text-sm font-medium text-white/50">{project.subtitle}</p>
         </div>
 
         {/* Role */}

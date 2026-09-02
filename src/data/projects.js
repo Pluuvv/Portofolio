@@ -1,5 +1,5 @@
-// ============================================================
-// DATA: projects.js — Updated with real screenshots (Aug 2026)
+﻿// ============================================================
+// DATA: projects.js â€” Updated with real screenshots (Aug 2026)
 // ============================================================
 
 const base = import.meta.env.BASE_URL;
@@ -10,14 +10,14 @@ export const projects = [
     id: 1,
     title: "Dine In Terminal",
     subtitle: "Native Android Self-Service Ordering App",
-    description: "Built a fully offline-capable Android restaurant kiosk app using Kotlin and Jetpack Compose. Customers browse menus, build carts, and track orders in real-time without staff assistance — reducing order errors and wait times.",
-    thumbnail: p("dine-in-terminal.jpg"),
+    description: "Built a fully offline-capable Android restaurant kiosk app using Kotlin and Jetpack Compose. Customers browse menus, build carts, and track orders in real-time without staff assistance â€” reducing order errors and wait times.",
+    thumbnail: p("dine-in-terminal.webp"),
     screenshots: [
-      { src: p("dine/Slide-1.jpg"), caption: "Overview" },
-      { src: p("dine/Slide-2.jpg"), caption: "Features" },
-      { src: p("dine/Slide-3.jpg"), caption: "UI Design" },
-      { src: p("dine/Slide-4.jpg"), caption: "Architecture" },
-      { src: p("dine/Slide-5.jpg"), caption: "Demo" },
+      { src: p("dine/Slide-1.webp"), caption: "Overview" },
+      { src: p("dine/Slide-2.webp"), caption: "Features" },
+      { src: p("dine/Slide-3.webp"), caption: "UI Design" },
+      { src: p("dine/Slide-4.webp"), caption: "Architecture" },
+      { src: p("dine/Slide-5.webp"), caption: "Demo" },
     ],
     color: "#3B82F6",
     accentColor: "blue",
@@ -35,15 +35,15 @@ export const projects = [
   {
     id: 2,
     title: "Smart Parking UPNVJ",
-    subtitle: "IoT Campus Parking System — Architecture & Mobile Prototype",
+    subtitle: "IoT Campus Parking System â€” Architecture & Mobile Prototype",
     description: "As CTO, designed a full IoT parking ecosystem for a university campus where 71.4% of students reported tardiness due to parking congestion. Architected the sensor layer, backend endpoints, and mobile prototype from scratch.",
-    thumbnail: p("smart-parking.jpg"),
+    thumbnail: p("smart-parking.webp"),
     screenshots: [
-      { src: p("parking/Cover.jpg"),                          caption: "Overview" },
-      { src: p("parking/Mockup-Prototype.jpg"),               caption: "Mobile Prototype" },
-      { src: p("parking/Krisis-Realita-Parkir-Kampus.jpg"),   caption: "Problem Analysis" },
-      { src: p("parking/Solusi-Integrasi-tiga-Lapisan.jpg"),  caption: "3-Layer Solution" },
-      { src: p("parking/Business-Model-Canvas.jpg"),          caption: "Business Model" },
+      { src: p("parking/Cover.webp"),                          caption: "Overview" },
+      { src: p("parking/Mockup-Prototype.webp"),               caption: "Mobile Prototype" },
+      { src: p("parking/Krisis-Realita-Parkir-Kampus.webp"),   caption: "Problem Analysis" },
+      { src: p("parking/Solusi-Integrasi-tiga-Lapisan.webp"),  caption: "3-Layer Solution" },
+      { src: p("parking/Business-Model-Canvas.webp"),          caption: "Business Model" },
     ],
     color: "#8B5CF6",
     accentColor: "purple",
@@ -56,21 +56,21 @@ export const projects = [
     size: "medium",
     category: "IoT & System Design",
     year: "2025",
-    outcome: "Projected average parking search time reduction from 5–15 minutes down to under 2 minutes. Business Model Canvas validated for university-scale deployment.",
+    outcome: "Projected average parking search time reduction from 5â€“15 minutes down to under 2 minutes. Business Model Canvas validated for university-scale deployment.",
   },
   {
     id: 3,
     title: "SocialAct Platform",
     subtitle: "Environmental Social Action & Financial Transparency Web Platform",
-    description: "Designed and built a full-stack social impact platform that brings radical financial transparency to NGO operations. Features live donation tracking, a public GIS waste-reporting map, and a multi-role admin system — all built to rebuild public trust in charitable organizations.",
-    thumbnail: p("socialact-platform.jpg"),
+    description: "Designed and built a full-stack social impact platform that brings radical financial transparency to NGO operations. Features live donation tracking, a public GIS waste-reporting map, and a multi-role admin system â€” all built to rebuild public trust in charitable organizations.",
+    thumbnail: p("socialact-platform.webp"),
     screenshots: [
-      { src: p("socialact/Dashboard-Admin.jpg"),        caption: "Admin Dashboard" },
-      { src: p("socialact/Volunteer.jpg"),               caption: "Volunteer Events" },
-      { src: p("socialact/Lapor-Pengaduan-1.jpg"),       caption: "Waste Report Map" },
-      { src: p("socialact/Transparansi-Keuangan.jpg"),   caption: "Financial Transparency" },
-      { src: p("socialact/Keungan.jpg"),                 caption: "Finance Admin" },
-      { src: p("socialact/Form-Donasi.jpg"),             caption: "Donation Form" },
+      { src: p("socialact/Dashboard-Admin.webp"),        caption: "Admin Dashboard" },
+      { src: p("socialact/Volunteer.webp"),               caption: "Volunteer Events" },
+      { src: p("socialact/Lapor-Pengaduan-1.webp"),       caption: "Waste Report Map" },
+      { src: p("socialact/Transparansi-Keuangan.webp"),   caption: "Financial Transparency" },
+      { src: p("socialact/Keungan.webp"),                 caption: "Finance Admin" },
+      { src: p("socialact/Form-Donasi.webp"),             caption: "Donation Form" },
     ],
     color: "#10B981",
     accentColor: "blue",
@@ -89,15 +89,15 @@ export const projects = [
     id: 4,
     title: "Restaurant POS System",
     subtitle: "Full-Stack Multi-Role Point of Sale Web Application",
-    description: "Built a complete web-based POS system from scratch using CodeIgniter 3. Handles the full order lifecycle — from menu browsing to payment — across three distinct user roles with strict session-based access control and ACID-compliant stock management.",
-    thumbnail: p("resto-pos.jpg"),
+    description: "Built a complete web-based POS system from scratch using CodeIgniter 3. Handles the full order lifecycle â€” from menu browsing to payment â€” across three distinct user roles with strict session-based access control and ACID-compliant stock management.",
+    thumbnail: p("resto-pos.webp"),
     screenshots: [
-      { src: p("pos/screen-1.jpg"), caption: "Dashboard" },
-      { src: p("pos/screen-2.jpg"), caption: "Menu Management" },
-      { src: p("pos/screen-3.jpg"), caption: "Order View" },
-      { src: p("pos/screen-4.jpg"), caption: "Cashier Interface" },
-      { src: p("pos/screen-5.jpg"), caption: "Reports" },
-      { src: p("pos/screen-6.jpg"), caption: "Settings" },
+      { src: p("pos/screen-1.webp"), caption: "Dashboard" },
+      { src: p("pos/screen-2.webp"), caption: "Menu Management" },
+      { src: p("pos/screen-3.webp"), caption: "Order View" },
+      { src: p("pos/screen-4.webp"), caption: "Cashier Interface" },
+      { src: p("pos/screen-5.webp"), caption: "Reports" },
+      { src: p("pos/screen-6.webp"), caption: "Settings" },
     ],
     color: "#F97316",
     accentColor: "orange",
@@ -113,3 +113,5 @@ export const projects = [
     outcome: "Session-based RBAC with bcrypt hashing across Admin, Cashier, and Guest tiers. MySQL ACID transactions prevent stock inconsistencies under concurrent order load.",
   },
 ]
+
+

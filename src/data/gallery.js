@@ -1,4 +1,4 @@
-// ============================================================
+﻿// ============================================================
 // DATA: gallery.js
 // ============================================================
 
@@ -10,15 +10,15 @@ export const galleryCategories = [
 ];
 
 // ============================================================
-// PHOTOGRAPHY — public/assets/photos/1.jpg … 8.jpg
+// PHOTOGRAPHY â€” public/assets/photos/1.webp â€¦ 8.webp
 // ============================================================
 
 const base = import.meta.env.BASE_URL;
 
 export const photoGallery = Array.from({ length: 8 }, (_, i) => ({
   id: i + 1,
-  src: `${base}assets/photos/${i + 1}.jpg`,
-  alt: `Photography — ${i + 1}`,
+  src: `${base}assets/photos/${i + 1}.webp`,
+  alt: `Photography â€” ${i + 1}`,
   category: "photography",
 }));
 
@@ -29,15 +29,15 @@ export const photoGallery = Array.from({ length: 8 }, (_, i) => ({
 export const videoGallery = [
   {
     id: 1,
-    title: "COBRA 2026 Vol. 1 — Full Film",
-    description: "Full documentary film for COBRA (Computer Celebrate Graduation) 2026 — graduation celebration event from the Faculty of Computer Science UPNVJ.",
+    title: "COBRA 2026 Vol. 1 â€” Full Film",
+    description: "Full documentary film for COBRA (Computer Celebrate Graduation) 2026 â€” graduation celebration event from the Faculty of Computer Science UPNVJ.",
     youtubeId: "waKMJYuEc6w",
     category: "videography",
     tag: "Event Film",
   },
   {
     id: 2,
-    title: "COBRA 2026 Vol. 2 — Highlights",
+    title: "COBRA 2026 Vol. 2 â€” Highlights",
     description: "Highlight reel and second volume of the COBRA 2026 graduation event coverage for FIK UPNVJ.",
     youtubeId: "CXW5OX2JlfY",
     category: "videography",
@@ -45,7 +45,7 @@ export const videoGallery = [
   },
   {
     id: 3,
-    title: "Company Profile — BEM FIK 2025",
+    title: "Company Profile â€” BEM FIK 2025",
     description: "Official company profile for BEM FIK UPNVJ 2025, Kabinet Akasha Vartha. Showcases the cabinet's vision, programs, and team.",
     youtubeId: "No-Y1BNCi4M",
     category: "videography",
@@ -53,7 +53,7 @@ export const videoGallery = [
   },
   {
     id: 4,
-    title: "Teaser — FIK FAIR 2026",
+    title: "Teaser â€” FIK FAIR 2026",
     description: "Official teaser video for FIK FAIR 2026, the annual festival of the Faculty of Computer Science UPNVJ.",
     youtubeId: "ysQ3671bzPU",
     category: "videography",
@@ -61,7 +61,7 @@ export const videoGallery = [
   },
   {
     id: 5,
-    title: "Engagement — Adnan & Intan",
+    title: "Engagement â€” Adnan & Intan",
     description: "Cinematic engagement ceremony coverage. Capturing intimate moments and celebration in a warm, documentary style.",
     youtubeId: "NkmBjXSNmVc",
     category: "videography",
@@ -69,8 +69,8 @@ export const videoGallery = [
   },
   {
     id: 6,
-    title: "Video LENTERA — MKWK UPNVJ",
-    description: "Documentary for Kelompok 1 HABIBIE: 'Habibie: Cendekiawan, Pemimpin dan Arsitek Demokrasi Indonesia' — LENTERA MKWK UPNVJ program.",
+    title: "Video LENTERA â€” MKWK UPNVJ",
+    description: "Documentary for Kelompok 1 HABIBIE: 'Habibie: Cendekiawan, Pemimpin dan Arsitek Demokrasi Indonesia' â€” LENTERA MKWK UPNVJ program.",
     youtubeId: "8w3pXi424Zw",
     category: "videography",
     tag: "Documentary",
@@ -109,7 +109,7 @@ export const graphicGallery = [
   },
   {
     id: 2,
-    title: "PKKMB FIK 2026 — Visual Identity",
+    title: "PKKMB FIK 2026 â€” Visual Identity",
     image: null,
     description: "Brand identity system for orientation week 2026. Deliverables include logo, color palette, typography, and templates.",
     category: "graphic",
@@ -127,7 +127,7 @@ export const graphicGallery = [
   },
   {
     id: 4,
-    title: "API — Visual Collateral",
+    title: "API â€” Visual Collateral",
     image: null,
     description: "Visual materials for a technical project or event.",
     category: "graphic",
@@ -136,7 +136,7 @@ export const graphicGallery = [
   },
   {
     id: 5,
-    title: "UKOM SMK — Educational Materials",
+    title: "UKOM SMK â€” Educational Materials",
     image: null,
     description: "Visual materials produced for a vocational examination context.",
     category: "graphic",
@@ -178,7 +178,7 @@ export const motionGallery = [
   },
   {
     id: 3,
-    title: "UI Motion — Prototypes",
+    title: "UI Motion â€” Prototypes",
     image: null,
     description: "Micro-interaction prototypes for mobile interface design.",
     youtubeId: null,
@@ -187,3 +187,5 @@ export const motionGallery = [
     color: "#F97316",
   },
 ];
+
+

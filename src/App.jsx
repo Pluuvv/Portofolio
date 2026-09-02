@@ -1,6 +1,5 @@
 import { lazy, Suspense, useEffect, useState, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { useMouseGlow } from "./hooks/useMouseGlow";
 
 const reduceMotion =
   typeof window !== "undefined" &&
@@ -192,16 +191,9 @@ function LazySection({ children }) {
 // ============================================================
 export default function App() {
   const [loading, setLoading] = useState(true);
-  const mousePos = useMouseGlow();
 
   return (
     <>
-      {/* Mouse glow follow — kept, subtle, non-intrusive */}
-      <div
-        className="mouse-glow"
-        style={{ left: mousePos.x, top: mousePos.y }}
-        aria-hidden="true"
-      />
 
       {/* Splash Screen */}
       <AnimatePresence>

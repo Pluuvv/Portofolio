@@ -105,15 +105,10 @@ export default function Hero() {
           animate="show"
           className="flex flex-col gap-8 z-10 order-2 lg:order-1"
         >
-          {/* Availability badge */}
-          <motion.div variants={itemVariants}>
-            <div className="inline-flex items-center gap-2.5 px-4 py-2 rounded-full glass border border-white/10 text-sm w-fit">
-              <span className="w-1.5 h-1.5 rounded-full bg-green-400 animate-pulse" />
-              {/* TODO: Update availability status when it changes */}
-              <span className="text-white/65 font-medium">
-                Available for opportunities
-              </span>
-            </div>
+          {/* Status line — inline, no pill badge */}
+          <motion.div variants={itemVariants} className="flex items-center gap-2">
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+            <span className="text-sm text-white/45 font-medium tracking-wide">Open to internship &amp; freelance</span>
           </motion.div>
 
           {/* Headline */}
@@ -132,7 +127,7 @@ export default function Hero() {
                     delay: 0.7 + i * 0.1,
                     ease: [0.34, 1.56, 0.64, 1],
                   }}
-                  className={`inline-block mr-4 ${word === "Work." ? "text-gradient-blue" : "text-white"}`}
+                  className="inline-block mr-4 text-white"
                 >
                   {word}
                 </motion.span>
@@ -188,18 +183,15 @@ export default function Hero() {
             variants={itemVariants}
             className="grid grid-cols-2 gap-3 max-w-md"
           >
-            {statusItems.map(({ icon: Icon, label, value, color }) => (
+            {statusItems.map(({ label, value }) => (
               <div
                 key={label}
-                className="glass border border-white/07 rounded-xl p-4 flex flex-col gap-1.5"
+                className="surface p-4 flex flex-col gap-1"
               >
-                <div className="flex items-center gap-2">
-                  <Icon size={12} style={{ color }} />
-                  <span className="text-xs font-medium uppercase tracking-wider text-white/35">
-                    {label}
-                  </span>
-                </div>
-                <span className="text-sm font-semibold text-white/90 leading-snug">
+                <span className="text-[10px] font-semibold uppercase tracking-widest text-white/30">
+                  {label}
+                </span>
+                <span className="text-sm font-medium text-white/80 leading-snug">
                   {value}
                 </span>
               </div>
@@ -250,7 +242,7 @@ export default function Hero() {
               }}
             >
               <img
-                src="./assets/hero-portrait.png"
+                src="./assets/hero-portrait.webp"
                 alt="Yanuar Arifin Ilham"
                 loading="lazy"
                 decoding="async"
