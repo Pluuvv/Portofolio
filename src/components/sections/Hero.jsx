@@ -1,5 +1,5 @@
 import { motion, useScroll, useTransform } from "framer-motion";
-import { ArrowDown, Download } from "lucide-react";
+import { ArrowDown, Download, MapPin, Briefcase, Target, CheckCircle2 } from "lucide-react";
 import { useRef } from "react";
 import MagneticButton from "../ui/MagneticButton";
 

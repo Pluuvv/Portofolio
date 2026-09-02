@@ -114,8 +114,18 @@ body {
 }
 
 /* Alias kept so old .glass/.glass-strong references don't break */
-.glass { background: var(--surface-1); border: 1px solid var(--border); }
-.glass-strong { background: rgba(10,10,10,0.96); border: 1px solid var(--border); }
+.glass {
+  background: rgba(255, 255, 255, 0.04);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+.glass-strong {
+  background: rgba(8, 8, 8, 0.85);
+  backdrop-filter: blur(32px);
+  -webkit-backdrop-filter: blur(32px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
 
 /* ============================================
    NAV PILL (scrolled state)
