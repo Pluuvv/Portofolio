@@ -55,15 +55,14 @@ export const skillCategories = [
     id: "creative",
     label: "Creative Production",
     skills: [
-      { name: "Adobe Premiere Pro", level: "Advanced" },
-      { name: "DaVinci Resolve", level: "Advanced" },
-      { name: "After Effects", level: "Intermediate" },
-      { name: "Color Grading", level: "Advanced" },
-      { name: "Photography", level: "Advanced" },
-      { name: "Videography", level: "Advanced" },
-      { name: "Blender Rendering", level: "Intermediate" },
-      { name: "Cisco Packet Tracer", level: "Intermediate" },
-      { name: "GNS3", level: "Beginner" },
+      { name: "Adobe Premiere Pro",   level: "Advanced" },
+      { name: "DaVinci Resolve",      level: "Advanced" },
+      { name: "After Effects",        level: "Intermediate" },
+      { name: "Color Grading",        level: "Advanced" },
+      { name: "Photography",          level: "Advanced" },
+      { name: "Videography",          level: "Advanced" },
+      { name: "Blender Rendering",    level: "Intermediate" },
+      // Cisco Packet Tracer & GNS3 removed — no portfolio project evidence
     ],
   },
 ];

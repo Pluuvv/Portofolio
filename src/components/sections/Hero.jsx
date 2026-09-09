@@ -51,7 +51,7 @@ const statusItems = [
   {
     icon: Target,
     label: "Current Focus",
-    value: "Android Dev · IoT · UI/UX",
+    value: "Android · Kotlin · Jetpack Compose",
     color: "#F97316",
   },
   {
@@ -132,9 +132,9 @@ export default function Hero() {
             variants={itemVariants}
             className="text-white/50 text-lg leading-relaxed max-w-xl font-light"
           >
-            Information Systems student at UPN Veteran Jakarta (GPA 3.86).
-            Building native Android apps, full-stack web systems, and IoT
-            architectures — while leading BEM FIK UPNVJ as Vice Chairperson.
+            Android developer building native mobile apps with Kotlin and Jetpack
+            Compose — plus the full-stack systems and backend logic that power
+            them. Information Systems student at UPN Veteran Jakarta, GPA 3.86.
           </motion.p>
 
           {/* CTA buttons */}
@@ -159,7 +159,7 @@ export default function Hero() {
             */}
             <MagneticButton
               as="a"
-              href="./assets/resume.pdf"
+              href={`${import.meta.env.BASE_URL}assets/resume.pdf`}
               target="_blank"
               rel="noopener noreferrer"
               className="group flex items-center gap-2.5 px-8 py-4 rounded-2xl glass border border-white/15 text-white font-semibold text-sm hover:border-white/30 hover:bg-white/05 transition-all duration-300"

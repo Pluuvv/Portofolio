@@ -4,14 +4,14 @@ import { Menu, X } from 'lucide-react'
 import MagneticButton from '../ui/MagneticButton'
 
 const navLinks = [
-  { label: 'Home', href: '#home' },
-  { label: 'About', href: '#about' },
+  { label: 'Home',       href: '#home' },
+  { label: 'About',      href: '#about' },
   { label: 'Experience', href: '#experience' },
-  { label: 'Projects', href: '#projects' },
-  { label: 'Gallery', href: '#gallery' },
-  { label: 'Skills', href: '#skills' },
-  { label: 'Resume', href: '#resume' },
-  { label: 'Contact', href: '#contact' },
+  { label: 'Projects',   href: '#projects' },
+  { label: 'Skills',     href: '#skills' },
+  { label: 'Resume',     href: '#resume' },
+  { label: 'Gallery',    href: '#gallery' },
+  { label: 'Contact',    href: '#contact' },
 ]
 
 export default function Navbar() {

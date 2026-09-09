@@ -18,14 +18,10 @@ const itemUp = {
 // Remove disciplines you haven't worked with professionally.
 // ============================================================
 const disciplines = [
-  { label: 'Android Development', desc: 'Kotlin · Jetpack Compose · Supabase · MVVM' },
-  { label: 'UI/UX Design', desc: 'Figma · High-Fidelity Prototyping · System Design' },
-  { label: 'Web Development', desc: 'PHP · CodeIgniter · JavaScript · React' },
-  { label: 'IoT & Systems', desc: 'Architecture Design · Cisco Packet Tracer · GNS3' },
-  { label: 'Data & Analytics', desc: 'Spreadsheet Analytics · SQL · IBM Granite AI' },
-  { label: 'Photography', desc: 'Event · Commercial · Documentary' },
-  { label: 'Video Production', desc: 'Premiere Pro · DaVinci · After Effects · Color Grading' },
-  { label: 'Creative Direction', desc: 'Brand Identity · Visual Campaigns · Digital Media' },
+  { label: 'Android Development', desc: 'Kotlin · Jetpack Compose · Supabase · MVVM · StateFlow' },
+  { label: 'Web Development',     desc: 'PHP · CodeIgniter · JavaScript · React · MySQL' },
+  { label: 'IoT & Systems',       desc: 'System Analysis · Architecture Design · Firebase · Figma' },
+  { label: 'UI/UX Design',        desc: 'Figma · High-Fidelity Prototyping · Design Systems' },
 ]
 
 
@@ -63,20 +59,22 @@ export default function About() {
             */}
             <motion.div variants={itemUp} className="flex flex-col gap-5 text-white/60 text-lg leading-relaxed">
               <p>
-                I'm <span className="text-white font-semibold">Yanuar Arifin Ilham</span> — an Information
-                Systems student at UPN Veteran Jakarta (GPA 3.86) with a background in Multimedia from SMK Negeri 4 Kota Tangerang Selatan.
+                I'm <span className="text-white font-semibold">Yanuar Arifin Ilham</span> — an Android developer
+                building native mobile apps with Kotlin and Jetpack Compose.
+                My focus is on clean MVVM architecture, real-time data with StateFlow and Coroutines, and shipping
+                apps that work reliably offline and at scale.
               </p>
               <p>
-                I build <span className="text-white/80">native Android applications</span>,{' '}
-                <span className="text-white/80">full-stack web systems</span>, and{' '}
-                <span className="text-white/80">IoT architectures</span> — and design the interfaces that make them usable.
-                Coursework and projects span Kotlin, CodeIgniter, Supabase, system analysis, and GIS-integrated platforms.
+                I back that up with <span className="text-white/80">full-stack web development</span> — PHP,
+                CodeIgniter, MySQL, and REST APIs — so I can build the server-side systems that mobile apps
+                depend on, not just the client. Information Systems student at{' '}
+                <span className="text-white/80">UPN Veteran Jakarta</span> (GPA 3.86).
               </p>
               <p>
-                Currently serving as <span className="text-white font-medium">Vice Chairperson</span> of BEM FIK UPNVJ,
-                co-leading strategic planning and operations for 1,940+ computer science students across 7 departments.
-                Previously coordinated publication teams for the faculty's New Student Orientation (PKKMB), managing
-                550+ students' onboarding materials.
+                Beyond code: I designed the IoT architecture for{' '}
+                <span className="text-white/80">Smart Parking UPNVJ</span> and currently co-lead operations
+                for <span className="text-white/80">BEM FIK UPNVJ</span> — 1,940+ students across 7 departments.
+                That combination of technical depth and organizational experience is what I bring to a team.
               </p>
             </motion.div>
 

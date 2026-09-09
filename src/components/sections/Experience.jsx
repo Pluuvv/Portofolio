@@ -4,9 +4,10 @@ import { experiences } from '../../data/experience'
 
 // Type label styles — no emoji, color-coded only
 const typeLabels = {
-  organization: { label: 'Organization', bg: 'rgba(59,130,246,0.10)', text: '#60A5FA', border: 'rgba(59,130,246,0.22)' },
-  academic: { label: 'Academic', bg: 'rgba(249,115,22,0.10)', text: '#FB923C', border: 'rgba(249,115,22,0.22)' },
-  freelance: { label: 'Freelance', bg: 'rgba(139,92,246,0.10)', text: '#A78BFA', border: 'rgba(139,92,246,0.22)' },
+  organization: { label: 'Organization',   bg: 'rgba(59,130,246,0.10)',  text: '#60A5FA', border: 'rgba(59,130,246,0.22)' },
+  academic:     { label: 'Academic',        bg: 'rgba(249,115,22,0.10)', text: '#FB923C', border: 'rgba(249,115,22,0.22)' },
+  freelance:    { label: 'Freelance',       bg: 'rgba(139,92,246,0.10)', text: '#A78BFA', border: 'rgba(139,92,246,0.22)' },
+  work:         { label: 'Work Experience', bg: 'rgba(20,184,166,0.10)', text: '#2DD4BF', border: 'rgba(20,184,166,0.22)' },
 }
 
 function ExperienceCard({ exp, index }) {

@@ -1,5 +1,5 @@
-﻿// ============================================================
-// DATA: projects.js â€” Updated with real screenshots (Aug 2026)
+// ============================================================
+// DATA: projects.js – Updated with real screenshots (Aug 2026)
 // ============================================================
 
 const base = import.meta.env.BASE_URL;
@@ -10,7 +10,7 @@ export const projects = [
     id: 1,
     title: "Dine In Terminal",
     subtitle: "Native Android Self-Service Ordering App",
-    description: "Built a fully offline-capable Android restaurant kiosk app using Kotlin and Jetpack Compose. Customers browse menus, build carts, and track orders in real-time without staff assistance â€” reducing order errors and wait times.",
+    description: "Built a fully offline-capable Android restaurant kiosk app using Kotlin and Jetpack Compose. Customers browse menus, build carts, and track orders in real-time without staff assistance – reducing order errors and wait times.",
     thumbnail: p("dine-in-terminal.webp"),
     screenshots: [
       { src: p("dine/Slide-1.webp"), caption: "Overview" },
@@ -23,9 +23,9 @@ export const projects = [
     accentColor: "blue",
     technologies: ["Kotlin", "Jetpack Compose", "Supabase", "MVVM", "StateFlow", "Coroutines", "BroadcastReceiver"],
     role: "Android Developer & UI/UX Designer",
-    github: null,
+    github: "https://github.com/Liaurentino/ProjectUASPAB",
     demo: null,
-    caseStudy: "D:/Portofolio/Project/Dine In Terminal (Mobile Resto App)/UAS_PAB_K3_107_112_123_124_129.pdf",
+    caseStudy: null, // TODO: Upload PDF to public/assets/case-studies/ for public link
     featured: true,
     size: "large",
     category: "Mobile App",
@@ -35,7 +35,7 @@ export const projects = [
   {
     id: 2,
     title: "Smart Parking UPNVJ",
-    subtitle: "IoT Campus Parking System â€” Architecture & Mobile Prototype",
+    subtitle: "IoT Campus Parking System – Architecture & Mobile Prototype",
     description: "As CTO, designed a full IoT parking ecosystem for a university campus where 71.4% of students reported tardiness due to parking congestion. Architected the sensor layer, backend endpoints, and mobile prototype from scratch.",
     thumbnail: p("smart-parking.webp"),
     screenshots: [
@@ -50,19 +50,19 @@ export const projects = [
     technologies: ["Figma", "IoT Architecture", "Ultrasonic Sensors", "System Analysis", "Business Model Canvas", "Firebase"],
     role: "Chief Technology Officer (CTO)",
     github: null,
-    demo: null,
+    demo: "https://canva.link/zrvieafch5ya9ri",
     caseStudy: null,
     featured: true,
     size: "medium",
     category: "IoT & System Design",
     year: "2025",
-    outcome: "Projected average parking search time reduction from 5â€“15 minutes down to under 2 minutes. Business Model Canvas validated for university-scale deployment.",
+    outcome: "Projected average parking search time reduction from 5—15 minutes down to under 2 minutes. Business Model Canvas validated for university-scale deployment.",
   },
   {
     id: 3,
     title: "SocialAct Platform",
     subtitle: "Environmental Social Action & Financial Transparency Web Platform",
-    description: "Designed and built a full-stack social impact platform that brings radical financial transparency to NGO operations. Features live donation tracking, a public GIS waste-reporting map, and a multi-role admin system â€” all built to rebuild public trust in charitable organizations.",
+    description: "Designed and built a full-stack social impact platform that brings radical financial transparency to NGO operations. Features live donation tracking, a public GIS waste-reporting map, and a multi-role admin system – all built to rebuild public trust in charitable organizations.",
     thumbnail: p("socialact-platform.webp"),
     screenshots: [
       { src: p("socialact/Dashboard-Admin.webp"),        caption: "Admin Dashboard" },
@@ -76,7 +76,7 @@ export const projects = [
     accentColor: "blue",
     technologies: ["PHP", "CodeIgniter 3", "MySQL", "Leaflet.js", "Chart.js", "Tailwind CSS", "RBAC"],
     role: "Full Stack Developer & System Analyst",
-    github: null,
+    github: "https://github.com/mfaatihyusron/socialact",
     demo: null,
     caseStudy: null,
     featured: true,
@@ -89,7 +89,7 @@ export const projects = [
     id: 4,
     title: "Restaurant POS System",
     subtitle: "Full-Stack Multi-Role Point of Sale Web Application",
-    description: "Built a complete web-based POS system from scratch using CodeIgniter 3. Handles the full order lifecycle â€” from menu browsing to payment â€” across three distinct user roles with strict session-based access control and ACID-compliant stock management.",
+    description: "Built a complete web-based POS system from scratch using CodeIgniter 3. Handles the full order lifecycle – from menu browsing to payment – across three distinct user roles with strict session-based access control and ACID-compliant stock management.",
     thumbnail: p("resto-pos.webp"),
     screenshots: [
       { src: p("pos/screen-1.webp"), caption: "Dashboard" },
@@ -103,7 +103,7 @@ export const projects = [
     accentColor: "orange",
     technologies: ["PHP", "CodeIgniter 3", "MySQL", "bcrypt", "MVC", "REST API", "Session Auth"],
     role: "Full Stack Developer",
-    github: null,
+    github: "https://github.com/Pluuvv/PointOfSale",
     demo: null,
     caseStudy: null,
     featured: false,
