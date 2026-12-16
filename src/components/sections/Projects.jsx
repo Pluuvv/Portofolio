@@ -1,117 +1,121 @@
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useRef, useCallback } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useInView } from 'react-intersection-observer'
 import { Github, ExternalLink, FileText, ChevronLeft, ChevronRight, Images } from 'lucide-react'
-import { projects } from '../../data/projects'
-
-
+import { projects, projectFilters } from '../../data/projects'
 
 // ============================================================
 // SCREENSHOT CAROUSEL
+// User-controlled slideshow: no auto-advance, 44px arrow controls
 // ============================================================
-function ScreenshotCarousel({ screenshots, thumbnail, title }) {
-  const slides = screenshots?.length > 0 ? screenshots : thumbnail ? [{ src: thumbnail, caption: title }] : null
+function ScreenshotCarousel({ screenshots, thumbnail, title, imageFit = 'cover' }) {
+  const slides = screenshots?.length > 0 ? screenshots : thumbnail ? [{ src: thumbnail, caption: title }] : []
   const [idx, setIdx] = useState(0)
-  const [paused, setPaused] = useState(false)
+  const [loadedSrc, setLoadedSrc] = useState(null)
+  const [failedSrc, setFailedSrc] = useState(null)
 
-  const next = useCallback(() => setIdx(i => (i + 1) % slides.length), [slides?.length])
-  const prev = useCallback(() => setIdx(i => (i - 1 + slides.length) % slides.length), [slides?.length])
+  const safeIdx = slides.length > 0 ? Math.min(idx, slides.length - 1) : 0
+  const slide = slides[safeIdx]
+  const loaded = slide ? loadedSrc === slide.src : false
+  const failed = slide ? failedSrc === slide.src : false
 
-  // Auto-advance every 3s unless hovered
-  useEffect(() => {
-    if (!slides || slides.length <= 1 || paused) return
-    const t = setInterval(next, 3000)
-    return () => clearInterval(t)
-  }, [slides, paused, next])
+  const next = useCallback(() => {
+    if (slides.length > 0) setIdx(i => (i + 1) % slides.length)
+  }, [slides.length])
 
-  if (!slides) {
+  const prev = useCallback(() => {
+    if (slides.length > 0) setIdx(i => (i - 1 + slides.length) % slides.length)
+  }, [slides.length])
+
+  if (slides.length === 0) {
     return (
-      <div
-        className="w-full h-full flex items-end p-5"
-        style={{
-          background: `linear-gradient(160deg, ${accentColor}10 0%, ${accentColor}05 100%)`,
-        }}
-      />
+      <div className="w-full h-full flex items-center justify-center bg-[#111111] px-6 text-center text-sm text-[#9CA3AF]">
+        No preview available
+      </div>
     )
   }
+
+  const isContain = imageFit === 'contain'
+  const hasMultiple = slides.length > 1
 
   return (
     <div
       className="relative w-full h-full overflow-hidden"
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
+      style={{ background: isContain ? '#111111' : '#080808' }}
+      role="group"
+      aria-roledescription="carousel"
+      aria-label={`${title} screenshots`}
     >
+      {/* Loading state */}
+      {!loaded && !failed && (
+        <div className="absolute inset-0 animate-shimmer" aria-hidden="true" />
+      )}
+
       {/* Slides */}
       <AnimatePresence mode="sync" initial={false}>
-        <motion.img
-          key={idx}
-          src={slides[idx].src}
-          alt={slides[idx].caption || title}
-          loading="lazy"
-          decoding="async"
-          initial={{ opacity: 0, x: 30 }}
-          animate={{ opacity: 1, x: 0 }}
-          exit={{ opacity: 0, x: -30 }}
-          transition={{ duration: 0.35, ease: 'easeInOut' }}
-          className="absolute inset-0 w-full h-full object-cover"
-          style={{ transform: 'scale(1.02)' }}
-        />
+        {!failed && (
+          <motion.img
+            key={slide.src}
+            src={slide.src}
+            alt={slide.caption ? `${title}: ${slide.caption}` : title}
+            width={1600}
+            height={900}
+            loading="lazy"
+            decoding="async"
+            onLoad={() => setLoadedSrc(slide.src)}
+            onError={() => setFailedSrc(slide.src)}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: loaded ? 1 : 0 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.25, ease: 'easeOut' }}
+            className={`absolute inset-0 w-full h-full ${isContain ? 'object-contain p-2' : 'object-cover'}`}
+          />
+        )}
       </AnimatePresence>
 
-      {/* Dark gradient overlay at bottom */}
-      <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent pointer-events-none" />
+      {/* Error fallback */}
+      {failed && (
+        <div className="absolute inset-0 flex items-center justify-center px-6 text-center text-sm text-[#9CA3AF]">
+          Preview image unavailable
+        </div>
+      )}
+
+      {/* Bottom scrim keeps the caption readable over screenshots */}
+      <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent pointer-events-none" aria-hidden="true" />
 
       {/* Caption */}
-      {slides[idx].caption && (
-        <div className="absolute bottom-2 left-3 z-10">
-          <span className="text-[10px] font-semibold text-white/70 tracking-wide">
-            {slides[idx].caption}
+      {slide.caption && (
+        <div className="absolute bottom-3 left-3 z-10 max-w-[65%]">
+          <span className="text-[11px] font-semibold text-white tracking-wide leading-snug">
+            {slide.caption}
           </span>
         </div>
       )}
 
-      {/* Nav arrows — only if multiple slides */}
-      {slides.length > 1 && (
+      {/* Controls (only if multiple slides) */}
+      {hasMultiple && (
         <>
           <button
+            type="button"
             onClick={(e) => { e.stopPropagation(); prev() }}
-            className="absolute left-2 top-1/2 -translate-y-1/2 z-20 w-7 h-7 rounded-full flex items-center justify-center transition-all opacity-0 group-hover:opacity-100"
-            style={{ background: 'rgba(0,0,0,0.55)', border: '1px solid rgba(255,255,255,0.15)' }}
-            aria-label="Previous screenshot"
+            className="absolute left-2 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full flex items-center justify-center bg-black/65 border border-white/20 text-white hover:bg-black/80 hover:border-white/40 transition-colors"
+            aria-label={`Previous screenshot for ${title}`}
           >
-            <ChevronLeft size={14} className="text-white" />
+            <ChevronLeft size={18} aria-hidden="true" />
           </button>
           <button
+            type="button"
             onClick={(e) => { e.stopPropagation(); next() }}
-            className="absolute right-2 top-1/2 -translate-y-1/2 z-20 w-7 h-7 rounded-full flex items-center justify-center transition-all opacity-0 group-hover:opacity-100"
-            style={{ background: 'rgba(0,0,0,0.55)', border: '1px solid rgba(255,255,255,0.15)' }}
-            aria-label="Next screenshot"
+            className="absolute right-2 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full flex items-center justify-center bg-black/65 border border-white/20 text-white hover:bg-black/80 hover:border-white/40 transition-colors"
+            aria-label={`Next screenshot for ${title}`}
           >
-            <ChevronRight size={14} className="text-white" />
+            <ChevronRight size={18} aria-hidden="true" />
           </button>
 
-          {/* Dot indicators */}
-          <div className="absolute bottom-2 right-3 z-10 flex items-center gap-1">
-            {slides.map((_, i) => (
-              <button
-                key={i}
-                onClick={(e) => { e.stopPropagation(); setIdx(i) }}
-                aria-label={`Go to screenshot ${i + 1}`}
-                className="transition-all duration-300 rounded-full"
-                style={{
-                  width: i === idx ? '16px' : '5px',
-                  height: '5px',
-                  background: i === idx ? 'rgba(255,255,255,0.9)' : 'rgba(255,255,255,0.25)',
-                }}
-              />
-            ))}
-          </div>
-
           {/* Screenshot count badge */}
-          <div className="absolute top-3 right-3 z-10 flex items-center gap-1 px-2 py-1 rounded-lg"
-            style={{ background: 'rgba(0,0,0,0.5)', border: '1px solid rgba(255,255,255,0.1)' }}>
-            <Images size={10} className="text-white/60" />
-            <span className="text-[10px] text-white/60 font-medium">{idx + 1}/{slides.length}</span>
+          <div className="absolute top-3 right-3 z-10 flex items-center gap-1 px-2 py-1 rounded-lg bg-black/65 border border-white/15">
+            <Images size={11} className="text-white/80" aria-hidden="true" />
+            <span className="text-[11px] text-white font-medium">{safeIdx + 1}/{slides.length}</span>
           </div>
         </>
       )}
@@ -123,127 +127,122 @@ function ScreenshotCarousel({ screenshots, thumbnail, title }) {
 // PROJECT CARD
 // ============================================================
 function ProjectCard({ project, index, large = false }) {
-  const { ref, inView } = useInView({ threshold: 0.08, triggerOnce: true })
-  const [hovered, setHovered] = useState(false)
-  const accentText = project.accentColor === 'orange' ? '#FB923C' : project.accentColor === 'purple' ? '#A78BFA' : '#60A5FA'
+  const { ref, inView } = useInView({ threshold: 0.05, triggerOnce: true })
   const hasLinks = project.github || project.demo || project.caseStudy
 
   return (
     <motion.article
       ref={ref}
-      initial={{ opacity: 0, y: 20 }}
-      animate={inView ? { opacity: 1, y: 0 } : {}}
-      transition={{ duration: 0.5, delay: index * 0.06, ease: [0.25, 0.46, 0.45, 0.94] }}
-      onHoverStart={() => setHovered(true)}
-      onHoverEnd={() => setHovered(false)}
-      whileHover={{ y: -6 }}
-      className="group relative rounded-2xl overflow-hidden flex flex-col h-full"
-      style={{
-        background: 'rgba(255,255,255,0.025)',
-        border: `1px solid ${hovered ? 'rgba(255,255,255,0.14)' : 'rgba(255,255,255,0.07)'}`,
-        boxShadow: hovered ? '0 16px 40px rgba(0,0,0,0.45)' : 'none',
-        transition: 'border-color 0.25s ease, box-shadow 0.25s ease',
-      }}
+      layout
+      initial={{ opacity: 0, y: 16 }}
+      animate={inView ? { opacity: 1, y: 0 } : { opacity: 0, y: 16 }}
+      transition={{ duration: 0.4, delay: Math.min(index * 0.05, 0.2), ease: [0.25, 0.46, 0.45, 0.94] }}
+      className="card-base group relative rounded-2xl overflow-hidden flex flex-col h-full"
       aria-label={`Project: ${project.title}`}
     >
-      {/* ── Screenshot Carousel ─────────────────────────────── */}
+      {/* Screenshot carousel (fixed height reserves space before load) */}
       <div
         className="relative overflow-hidden flex-shrink-0"
-        style={{ height: large ? '220px' : '175px' }}
+        style={{ height: large ? '240px' : '210px' }}
       >
         <ScreenshotCarousel
           screenshots={project.screenshots}
           thumbnail={project.thumbnail}
           title={project.title}
-          large={large}
-          accentColor={project.accentColor}
+          imageFit={project.imageFit}
         />
       </div>
 
-      {/* ── Card body ────────────────────────────────────── */}
+      {/* Card body */}
       <div className="flex flex-col flex-1 p-6 gap-4">
 
-        {/* Title & subtitle */}
+        {/* Category & Year + Title & Subtitle */}
         <div>
+          <div className="flex items-center justify-between gap-2 mb-2">
+            <span className="text-xs font-semibold px-2.5 py-0.5 rounded-md bg-[#3B82F6]/10 text-[#60A5FA] border border-[#3B82F6]/30">
+              {project.category}
+            </span>
+            <span className="text-xs font-medium text-[#9CA3AF]">{project.year}</span>
+          </div>
           <h3
-            className="font-display font-bold text-white/90 group-hover:text-white transition-colors leading-snug mb-1"
-            style={{ fontSize: large ? '1.2rem' : '1.05rem' }}
+            className="font-display font-bold text-[#F3F4F6] leading-snug mb-1"
+            style={{ fontSize: large ? '1.2rem' : '1.08rem' }}
           >
             {project.title}
           </h3>
-          <p className="text-sm font-medium text-white/50">{project.subtitle}</p>
+          <p className="text-sm font-medium text-[#A1A1AA]">{project.subtitle}</p>
         </div>
 
         {/* Role */}
-        <p className="text-xs text-white/38 font-medium">{project.role}</p>
+        <p className="text-xs text-[#9CA3AF] font-medium">{project.role}</p>
 
         {/* Description */}
-        <p className="text-sm text-white/50 leading-relaxed flex-1">
+        <p className="text-sm text-[#A1A1AA] leading-relaxed flex-1">
           {project.description}
         </p>
 
         {/* Outcome */}
         {project.outcome && (
-          <p className="text-sm text-white/60 leading-relaxed border-l-2 border-white/15 pl-3">
+          <p className="text-sm text-[#D1D5DB] leading-relaxed border-l-2 border-white/20 pl-3">
             {project.outcome}
           </p>
         )}
 
         {/* Tech stack */}
         <div className="flex flex-wrap gap-1.5">
-          {project.technologies.slice(0, large ? 6 : 4).map((tech) => (
+          {project.technologies.slice(0, large ? 6 : 5).map((tech) => (
             <span
               key={tech}
-              className="text-xs px-2.5 py-1 rounded-lg font-medium"
-              style={{
-                background: 'rgba(255,255,255,0.04)',
-                border: '1px solid rgba(255,255,255,0.08)',
-                color: 'rgba(255,255,255,0.52)',
-              }}
+              className="text-xs px-2.5 py-1 rounded-md font-medium bg-white/5 border border-white/10 text-[#D1D5DB]"
             >
               {tech}
             </span>
           ))}
-          {project.technologies.length > (large ? 6 : 4) && (
-            <span className="text-xs px-2.5 py-1 text-white/28 font-medium">
-              +{project.technologies.length - (large ? 6 : 4)} more
+          {project.technologies.length > (large ? 6 : 5) && (
+            <span className="text-xs px-2.5 py-1 text-[#9CA3AF] font-medium">
+              +{project.technologies.length - (large ? 6 : 5)} more
             </span>
           )}
         </div>
 
         {/* Links */}
-        <div className="pt-4 border-t border-white/06 flex items-center gap-1 flex-wrap">
-          {project.github && (
-            <a href={project.github} target="_blank" rel="noopener noreferrer"
-              aria-label={`View ${project.title} on GitHub`}
-              className="inline-flex items-center gap-1.5 text-xs font-medium text-white/45 hover:text-white transition-colors px-3 py-1.5 rounded-lg hover:bg-white/05"
-              onClick={(e) => e.stopPropagation()}
-            >
-              <Github size={13} /> GitHub
-            </a>
-          )}
-          {project.demo && (
-            <a href={project.demo} target="_blank" rel="noopener noreferrer"
-              aria-label={`Live demo: ${project.title}`}
-              className="inline-flex items-center gap-1.5 text-xs font-medium text-white/45 hover:text-white transition-colors px-3 py-1.5 rounded-lg hover:bg-white/05"
-              onClick={(e) => e.stopPropagation()}
-            >
-              <ExternalLink size={13} /> Live Demo
-            </a>
-          )}
-          {project.caseStudy && (
-            <a href={project.caseStudy} target="_blank" rel="noopener noreferrer"
-              aria-label={`Case study: ${project.title}`}
-              className="inline-flex items-center gap-1.5 text-xs font-medium text-white/45 hover:text-white transition-colors px-3 py-1.5 rounded-lg hover:bg-white/05"
-              onClick={(e) => e.stopPropagation()}
-            >
-              <FileText size={13} /> Case Study
-            </a>
-          )}
-          {!hasLinks && (
-            <span className="text-xs text-white/22 italic">Links coming soon</span>
-          )}
-        </div>
+        {hasLinks && (
+          <div className="pt-2 border-t border-white/10 flex items-center gap-1 flex-wrap">
+            {project.github && (
+              <a
+                href={project.github}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`View ${project.title} on GitHub (opens in new tab)`}
+                className="inline-flex items-center gap-1.5 min-h-[44px] text-xs font-medium text-[#D1D5DB] hover:text-white transition-colors px-3 rounded-lg hover:bg-white/5"
+              >
+                <Github size={14} aria-hidden="true" /> GitHub
+              </a>
+            )}
+            {project.demo && (
+              <a
+                href={project.demo}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`Open live demo for ${project.title} (opens in new tab)`}
+                className="inline-flex items-center gap-1.5 min-h-[44px] text-xs font-medium text-[#D1D5DB] hover:text-white transition-colors px-3 rounded-lg hover:bg-white/5"
+              >
+                <ExternalLink size={14} aria-hidden="true" /> Live Demo
+              </a>
+            )}
+            {project.caseStudy && (
+              <a
+                href={project.caseStudy}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`Read case study for ${project.title} (opens in new tab)`}
+                className="inline-flex items-center gap-1.5 min-h-[44px] text-xs font-medium text-[#D1D5DB] hover:text-white transition-colors px-3 rounded-lg hover:bg-white/5"
+              >
+                <FileText size={14} aria-hidden="true" /> Case Study
+              </a>
+            )}
+          </div>
+        )}
       </div>
     </motion.article>
   )
@@ -254,32 +253,129 @@ function ProjectCard({ project, index, large = false }) {
 // ============================================================
 export default function Projects() {
   const { ref, inView } = useInView({ threshold: 0.05, triggerOnce: true })
+  const [activeFilter, setActiveFilter] = useState('all')
+  const tabRefs = useRef([])
+
+  const filteredProjects = activeFilter === 'all'
+    ? projects
+    : projects.filter((p) => p.filterGroup === activeFilter)
+
+  const handleTabKeyDown = (e, index) => {
+    const last = projectFilters.length - 1
+    let nextIndex = null
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') nextIndex = index === last ? 0 : index + 1
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') nextIndex = index === 0 ? last : index - 1
+    if (e.key === 'Home') nextIndex = 0
+    if (e.key === 'End') nextIndex = last
+    if (nextIndex === null) return
+    e.preventDefault()
+    setActiveFilter(projectFilters[nextIndex].id)
+    tabRefs.current[nextIndex]?.focus()
+  }
 
   return (
-    <section id="projects" className="section-padding relative overflow-hidden" aria-label="Projects section">
-      <div className="absolute inset-0 grid-pattern opacity-20" />
-
+    <section id="projects" className="section-padding relative" aria-label="Projects section">
       <div className="max-w-7xl mx-auto px-6">
+        {/* Editorial split header: title left, context right */}
         <motion.div
           ref={ref}
-          initial={{ opacity: 0, y: 40 }}
+          initial={{ opacity: 0, y: 24 }}
           animate={inView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.8 }}
-          className="flex flex-col gap-4 mb-14"
+          transition={{ duration: 0.6 }}
+          className="grid lg:grid-cols-[1fr_auto] gap-6 lg:gap-12 items-end mb-8"
         >
-          <span className="section-subtitle">Work</span>
-          <h2 className="section-title font-display">
-            Selected <span className="text-gradient-blue">Projects</span>
-          </h2>
-          <p className="text-white/50 text-lg max-w-xl leading-relaxed">
-            A selection of academic, organizational, and freelance projects across design, development, and data.
+          <div className="flex flex-col gap-3">
+            <span className="section-label">Work</span>
+            <h2 className="section-title font-display">
+              Selected <span className="text-accent">projects</span>
+            </h2>
+          </div>
+          <p className="text-[#A1A1AA] text-base max-w-md leading-relaxed lg:text-right">
+            {projects.length} shipped projects across data science, BI, data and cloud
+            engineering, and web and mobile apps. Filter by discipline.
           </p>
         </motion.div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-8 items-start">
-          {projects.map((project, i) => (
-            <ProjectCard key={project.id} project={project} index={i} large={i === 0} />
-          ))}
+        {/* Filter tabs + visible result count */}
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-10">
+          <div
+            className="flex flex-wrap items-center gap-2"
+            role="tablist"
+            aria-label="Filter projects by discipline"
+          >
+            {projectFilters.map((filter, index) => {
+              const count = filter.id === 'all'
+                ? projects.length
+                : projects.filter((p) => p.filterGroup === filter.id).length
+              const isActive = activeFilter === filter.id
+              return (
+                <button
+                  key={filter.id}
+                  ref={(el) => { tabRefs.current[index] = el }}
+                  type="button"
+                  id={`projects-tab-${filter.id}`}
+                  role="tab"
+                  aria-selected={isActive}
+                  aria-controls="projects-panel"
+                  tabIndex={isActive ? 0 : -1}
+                  onClick={() => setActiveFilter(filter.id)}
+                  onKeyDown={(e) => handleTabKeyDown(e, index)}
+                  className={`inline-flex items-center gap-2 min-h-[44px] px-4 rounded-xl text-xs font-semibold transition-colors duration-200 ${
+                    isActive
+                      ? 'bg-[#3B82F6]/10 border border-[#3B82F6]/40 text-[#60A5FA]'
+                      : 'bg-white/5 border border-white/10 text-[#A1A1AA] hover:text-[#F3F4F6] hover:border-white/20'
+                  }`}
+                >
+                  <span>{filter.label}</span>
+                  <span
+                    className={`px-1.5 py-0.5 rounded-md text-[11px] ${
+                      isActive ? 'bg-[#3B82F6]/20 text-[#60A5FA]' : 'bg-white/5 text-[#9CA3AF]'
+                    }`}
+                  >
+                    {count}
+                  </span>
+                </button>
+              )
+            })}
+          </div>
+          <p className="text-sm text-[#9CA3AF]">
+            Showing {filteredProjects.length} of {projects.length} projects
+          </p>
+        </div>
+
+        {/* Project grid / empty state */}
+        <div
+          id="projects-panel"
+          role="tabpanel"
+          aria-labelledby={`projects-tab-${activeFilter}`}
+        >
+          {filteredProjects.length === 0 ? (
+            <div className="surface p-10 flex flex-col items-center gap-3 text-center">
+              <p className="font-semibold text-[#F3F4F6]">No projects in this discipline yet.</p>
+              <p className="text-sm text-[#A1A1AA]">Switch to another discipline or view all projects.</p>
+              <button
+                type="button"
+                onClick={() => {
+                  setActiveFilter('all')
+                  tabRefs.current[0]?.focus()
+                }}
+                className="mt-2 inline-flex items-center min-h-[44px] px-5 rounded-xl bg-[#F3F4F6] text-[#080808] text-sm font-semibold hover:bg-white transition-colors"
+              >
+                Show all projects
+              </button>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-stretch">
+              {filteredProjects.map((project, i) => (
+                <ProjectCard
+                  key={project.id}
+                  project={project}
+                  index={i}
+                  large={activeFilter === 'all' && i === 0}
+                />
+              ))}
+            </div>
+          )}
         </div>
       </div>
     </section>

@@ -17,6 +17,15 @@ export default function AnimatedCounter({
   useEffect(() => {
     if (!inView) return;
 
+    const prefersReducedMotion =
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    if (prefersReducedMotion) {
+      setCount(endValue);
+      return;
+    }
+
     const startTime = performance.now();
 
     const easeOutCubic = (t) => 1 - Math.pow(1 - t, 3);
@@ -35,7 +44,7 @@ export default function AnimatedCounter({
 
     frameRef.current = requestAnimationFrame(animate);
     return () => cancelAnimationFrame(frameRef.current);
-  }, [inView, value, duration]);
+  }, [inView, endValue, duration]);
 
   const formattedValue = Number.isInteger(parseFloat(value))
     ? Math.round(count)

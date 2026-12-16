@@ -15,12 +15,13 @@
   --bg: #080808;
   --surface-1: #111111;
   --surface-2: #181818;
-  --border: rgba(255,255,255,0.08);
-  --border-hover: rgba(255,255,255,0.16);
-  --text-primary: #f0f0f0;
-  --text-secondary: rgba(240,240,240,0.5);
-  --text-dim: rgba(240,240,240,0.28);
+  --border: rgba(255, 255, 255, 0.10);
+  --border-hover: rgba(255, 255, 255, 0.20);
+  --text-primary: #F3F4F6;
+  --text-secondary: #A1A1AA;
+  --text-dim: #9CA3AF;
   --accent: #3B82F6;
+  --accent-text: #60A5FA;
 }
 
 html {
@@ -39,15 +40,38 @@ body {
   line-height: 1.6;
 }
 
+/* Explicit interaction cursors & keyboard focus visibility (R-32, R-39) */
+a[href],
+button:not(:disabled),
+summary,
+select:not(:disabled),
+label[for],
+[role="button"]:not([aria-disabled="true"]),
+[role="tab"]:not([aria-disabled="true"]) {
+  cursor: pointer;
+}
+
+button:disabled,
+select:disabled,
+input:disabled,
+textarea:disabled {
+  cursor: not-allowed;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent-text);
+  outline-offset: 2px;
+}
+
 /* ============================================
    SCROLLBAR
    ============================================ */
-::-webkit-scrollbar { width: 3px; }
+::-webkit-scrollbar { width: 4px; }
 ::-webkit-scrollbar-track { background: var(--bg); }
-::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.12); border-radius: 3px; }
-::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.22); }
+::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.16); border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.28); }
 
-::selection { background: rgba(59,130,246,0.22); color: #fff; }
+::selection { background: rgba(59, 130, 246, 0.28); color: #ffffff; }
 
 /* ============================================
    TYPOGRAPHY SYSTEM
@@ -59,7 +83,7 @@ body {
 
 .section-title {
   font-family: 'Satoshi', 'DM Sans', sans-serif;
-  font-size: clamp(2rem, 4vw, 3.25rem);
+  font-size: clamp(2rem, 4vw, 3.1rem);
   font-weight: 800;
   letter-spacing: -0.03em;
   line-height: 1.08;
@@ -67,41 +91,38 @@ body {
 }
 
 .section-label {
-  font-size: 0.6875rem;
-  font-weight: 700;
-  letter-spacing: 0.16em;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--text-dim);
+  color: var(--accent-text);
 }
 
-/* Accent — single solid blue, no gradients */
-.text-accent { color: var(--accent); }
+.text-accent {
+  color: var(--accent-text);
+}
 
 /* ============================================
    LAYOUT
    ============================================ */
-.section-padding { padding: 108px 0; }
+.section-padding { padding: 88px 0; }
 
 /* ============================================
    SURFACE SYSTEM
-   Clean, solid, no blur/frosted glass
+   Clean, solid matte cards; frosted blur reserved for floating navbar
    ============================================ */
-
-/* Level 1 — barely-there tint on page bg */
 .surface {
   background: var(--surface-1);
   border: 1px solid var(--border);
   border-radius: 12px;
 }
 
-/* Level 2 — slightly raised */
 .surface-2 {
   background: var(--surface-2);
   border: 1px solid var(--border);
   border-radius: 12px;
 }
 
-/* Hover state — border brightens only, no glow */
 .surface-interactive {
   background: var(--surface-1);
   border: 1px solid var(--border);
@@ -113,41 +134,20 @@ body {
   background: var(--surface-2);
 }
 
-/* Alias kept so old .glass/.glass-strong references don't break */
-.glass {
-  background: rgba(255, 255, 255, 0.04);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-}
-.glass-strong {
-  background: rgba(8, 8, 8, 0.85);
-  backdrop-filter: blur(32px);
-  -webkit-backdrop-filter: blur(32px);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-}
-
-/* ============================================
-   NAV PILL (scrolled state)
-   ============================================ */
 .nav-pill {
-  background: rgba(10,10,10,0.92);
-  border: 1px solid rgba(255,255,255,0.09);
+  background: rgba(12, 12, 12, 0.90);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: 16px;
 }
 
-/* ============================================
-   DIVIDER
-   ============================================ */
 .divider {
   width: 100%;
   height: 1px;
   background: var(--border);
 }
 
-/* ============================================
-   SKILL CHIPS — flat, no rounded-full pill
-   ============================================ */
 .chip {
   display: inline-flex;
   align-items: center;
@@ -158,7 +158,7 @@ body {
   font-weight: 500;
   letter-spacing: 0.01em;
   border: 1px solid var(--border);
-  background: transparent;
+  background: var(--surface-1);
   color: var(--text-secondary);
   transition: border-color 0.18s ease, color 0.18s ease;
   white-space: nowrap;
@@ -168,9 +168,6 @@ body {
   color: var(--text-primary);
 }
 
-/* ============================================
-   CARD — used for project/discipline cards
-   ============================================ */
 .card-base {
   background: var(--surface-1);
   border: 1px solid var(--border);
@@ -183,25 +180,7 @@ body {
 }
 
 /* ============================================
-   GRID PATTERN — structural, very faint
-   ============================================ */
-.grid-pattern {
-  background-image:
-    linear-gradient(rgba(255,255,255,0.018) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255,255,255,0.018) 1px, transparent 1px);
-  background-size: 72px 72px;
-}
-
-/* ============================================
-   TIMELINE
-   ============================================ */
-.timeline-line {
-  width: 1px;
-  background: var(--border);
-}
-
-/* ============================================
-   ANIMATIONS — minimal, purposeful
+   ANIMATIONS: minimal, purposeful
    ============================================ */
 @keyframes shimmer {
   0%   { background-position: -200% center; }
@@ -209,14 +188,19 @@ body {
 }
 
 .animate-shimmer {
-  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.04), transparent);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.05), transparent);
   background-size: 200% 100%;
   animation: shimmer 1.8s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .animate-shimmer { animation: none; }
 }
 
 /* ============================================
    RESPONSIVE
    ============================================ */
 @media (max-width: 768px) {
-  .section-padding { padding: 72px 0; }
+  .section-padding { padding: 60px 0; }
 }

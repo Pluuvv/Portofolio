@@ -1,7 +1,6 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Menu, X } from 'lucide-react'
-import MagneticButton from '../ui/MagneticButton'
 
 const navLinks = [
   { label: 'Home',       href: '#home' },
@@ -18,16 +17,16 @@ export default function Navbar() {
   const [scrolled, setScrolled] = useState(false)
   const [mobileOpen, setMobileOpen] = useState(false)
   const [activeSection, setActiveSection] = useState('home')
+  const toggleBtnRef = useRef(null)
 
   useEffect(() => {
     const handleScroll = () => {
       setScrolled(window.scrollY > 50)
 
-      // Update active section
-      const sections = navLinks.map(l => l.href.replace('#', ''))
-      for (const section of sections.reverse()) {
+      const sections = [...navLinks].reverse().map(l => l.href.replace('#', ''))
+      for (const section of sections) {
         const el = document.getElementById(section)
-        if (el && el.getBoundingClientRect().top <= 100) {
+        if (el && el.getBoundingClientRect().top <= 120) {
           setActiveSection(section)
           break
         }
@@ -37,132 +36,142 @@ export default function Navbar() {
     return () => window.removeEventListener('scroll', handleScroll)
   }, [])
 
+  useEffect(() => {
+    if (!mobileOpen) return
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        setMobileOpen(false)
+        toggleBtnRef.current?.focus()
+      }
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [mobileOpen])
+
   const handleNavClick = (href) => {
     setMobileOpen(false)
     const id = href.replace('#', '')
     const el = document.getElementById(id)
-    if (el) el.scrollIntoView({ behavior: 'smooth' })
+    if (!el) return
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    el.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth' })
   }
 
   return (
     <>
-      <motion.nav
-        initial={{ y: -100, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        transition={{ duration: 0.8, ease: [0.34, 1.56, 0.64, 1], delay: 0.2 }}
-        className="fixed top-0 left-0 right-0 z-50"
-      >
-        <div className={`mx-auto transition-all duration-500 ${scrolled ? 'mt-4' : 'mt-0'}`}>
+      <header className="fixed top-0 left-0 right-0 z-50">
+        <nav aria-label="Primary navigation" className={`mx-auto transition-all duration-300 ${scrolled ? 'mt-3' : 'mt-0'}`}>
           <div
             className={`
-              flex items-center justify-between px-6 py-4
-              transition-all duration-500
+              flex items-center justify-between px-6 py-3.5
+              transition-all duration-300
               ${scrolled
                 ? 'mx-4 md:mx-auto md:max-w-5xl nav-pill shadow-[0_4px_24px_rgba(0,0,0,0.5)]'
-                : 'bg-gradient-to-b from-[rgba(8,8,8,0.7)] to-transparent'
+                : 'max-w-7xl mx-auto bg-[#080808]/85 border-b border-white/06'
               }
             `}
           >
-            {/* Logo */}
-            <MagneticButton
-              as="button"
-              onClick={() => handleNavClick('#home')}
-              className="flex items-center gap-3 group"
-              strength={0.2}
+            {/* Brand */}
+            <a
+              href="#home"
+              onClick={(e) => { e.preventDefault(); handleNavClick('#home') }}
+              className="flex items-center justify-center sm:justify-start gap-3 min-h-[44px] min-w-[44px] flex-shrink-0 group"
             >
-              <div className="w-8 h-8 rounded-lg bg-white flex items-center justify-center">
-                <span className="text-base font-bold text-black font-display leading-none">Y</span>
+              <div className="w-8 h-8 rounded-lg bg-[#F3F4F6] flex items-center justify-center">
+                <span className="text-base font-bold text-[#080808] font-display leading-none">Y</span>
               </div>
-              <span className="font-display font-bold text-base tracking-tight hidden sm:block group-hover:text-white/80 transition-colors">
+              <span className="font-display font-bold text-base text-[#F3F4F6] tracking-tight hidden sm:block group-hover:text-white transition-colors">
                 Yanuar Arifin
               </span>
-            </MagneticButton>
+            </a>
 
-            {/* Desktop Nav */}
-            <div className="hidden md:flex items-center gap-1">
+            {/* Desktop Nav (full nav from 1024px; hamburger below) */}
+            <div className="hidden lg:flex items-center gap-0.5">
               {navLinks.map((link) => {
                 const isActive = activeSection === link.href.replace('#', '')
                 return (
-                  <button
+                  <a
                     key={link.href}
-                    onClick={() => handleNavClick(link.href)}
+                    href={link.href}
+                    onClick={(e) => { e.preventDefault(); handleNavClick(link.href) }}
                     className={`
-                      relative px-4 py-2 text-sm font-medium rounded-lg transition-all duration-300
-                      ${isActive ? 'text-white' : 'text-white/50 hover:text-white/90'}
+                      relative inline-flex items-center min-h-[44px] px-2.5 text-sm font-medium rounded-lg transition-colors duration-200
+                      ${isActive ? 'text-[#F3F4F6]' : 'text-[#A1A1AA] hover:text-[#F3F4F6]'}
                     `}
                   >
                     {isActive && (
                       <motion.div
                         layoutId="activeNav"
-                        className="absolute inset-0 bg-white/08 rounded-lg"
-                        style={{ background: 'rgba(255,255,255,0.07)' }}
+                        className="absolute inset-0 rounded-lg"
+                        style={{ background: 'rgba(255,255,255,0.08)' }}
                         transition={{ type: 'spring', stiffness: 400, damping: 30 }}
                       />
                     )}
                     <span className="relative z-10">{link.label}</span>
-                  </button>
+                  </a>
                 )
               })}
             </div>
 
-            {/* CTA Button */}
-            <div className="hidden md:flex items-center gap-3">
-              <MagneticButton
-                as="button"
-                onClick={() => handleNavClick('#contact')}
-                className="px-5 py-2 rounded-xl text-sm font-semibold bg-white text-black hover:bg-white/90 transition-all duration-300"
-                strength={0.25}
+            {/* Direct Email Action */}
+            <div className="hidden lg:flex items-center">
+              <a
+                href="mailto:yanuararifinilham2019@gmail.com"
+                className="inline-flex items-center min-h-[44px] px-4 rounded-lg text-sm font-semibold bg-[#F3F4F6] text-[#080808] hover:bg-white transition-colors duration-200"
               >
-                Let's Talk
-              </MagneticButton>
+                Email Me
+              </a>
             </div>
 
-            {/* Mobile Menu Button */}
+            {/* Mobile Menu Button (44x44px minimum tap target) */}
             <button
+              ref={toggleBtnRef}
+              type="button"
               onClick={() => setMobileOpen(!mobileOpen)}
-              className="md:hidden p-2 rounded-lg text-white/70 hover:text-white hover:bg-white/05 transition-all"
-              aria-label="Toggle menu"
+              className="lg:hidden w-11 h-11 rounded-lg flex items-center justify-center text-[#D1D5DB] hover:text-white hover:bg-white/10 transition-colors"
+              aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
+              aria-expanded={mobileOpen}
+              aria-controls="mobile-nav-menu"
             >
-              {mobileOpen ? <X size={22} /> : <Menu size={22} />}
+              {mobileOpen ? <X size={22} aria-hidden="true" /> : <Menu size={22} aria-hidden="true" />}
             </button>
           </div>
-        </div>
-      </motion.nav>
+        </nav>
+      </header>
 
       {/* Mobile Menu */}
       <AnimatePresence>
         {mobileOpen && (
           <motion.div
-            initial={{ opacity: 0, y: -20 }}
+            id="mobile-nav-menu"
+            initial={{ opacity: 0, y: -12 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -20 }}
-            transition={{ duration: 0.3 }}
-            className="fixed inset-x-4 top-20 z-40 rounded-2xl glass-strong border border-white/10 p-6 md:hidden"
+            exit={{ opacity: 0, y: -12 }}
+            transition={{ duration: 0.2 }}
+            className="fixed inset-x-4 top-20 z-40 rounded-xl surface-2 p-5 lg:hidden shadow-[0_16px_40px_rgba(0,0,0,0.65)]"
           >
             <div className="flex flex-col gap-1">
-              {navLinks.map((link, i) => (
-                <motion.button
+              {navLinks.map((link) => (
+                <a
                   key={link.href}
-                  initial={{ opacity: 0, x: -20 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: i * 0.06 }}
-                  onClick={() => handleNavClick(link.href)}
-                  className={`text-left px-4 py-3 rounded-xl text-sm font-medium transition-all ${
+                  href={link.href}
+                  onClick={(e) => { e.preventDefault(); handleNavClick(link.href) }}
+                  className={`px-4 py-3 rounded-lg text-sm font-medium transition-colors min-h-[44px] flex items-center ${
                     activeSection === link.href.replace('#', '')
-                      ? 'bg-white/08 text-white'
-                      : 'text-white/60 hover:text-white hover:bg-white/05'
+                      ? 'bg-white/10 text-[#F3F4F6]'
+                      : 'text-[#A1A1AA] hover:text-[#F3F4F6] hover:bg-white/05'
                   }`}
                 >
                   {link.label}
-                </motion.button>
+                </a>
               ))}
-              <div className="mt-4 pt-4 border-t border-white/08">
-                <button
-                  onClick={() => handleNavClick('#contact')}
-                  className="w-full py-3 rounded-xl text-sm font-semibold bg-white text-black hover:bg-white/90 transition-all"
+              <div className="mt-3 pt-3 border-t border-white/10">
+                <a
+                  href="mailto:yanuararifinilham2019@gmail.com"
+                  className="w-full py-3 rounded-lg text-sm font-semibold bg-[#F3F4F6] text-[#080808] hover:bg-white transition-colors flex items-center justify-center min-h-[44px]"
                 >
-                  Let's Talk
-                </button>
+                  Email Me
+                </a>
               </div>
             </div>
           </motion.div>

@@ -20,50 +20,51 @@ function PhotoItem({ item, index, onClick }) {
 
   return (
     <motion.button
-      initial={{ opacity: 0, scale: 0.94 }}
+      type="button"
+      initial={{ opacity: 0, scale: 0.96 }}
       animate={{ opacity: 1, scale: 1 }}
-      exit={{ opacity: 0 }}
-      transition={{ duration: 0.35, delay: index * 0.025 }}
+      transition={{ duration: 0.25, delay: Math.min(index * 0.02, 0.4) }}
       whileHover={{ scale: 1.02 }}
       onClick={() => onClick(index)}
-      className="group relative rounded-xl overflow-hidden aspect-square focus:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
+      className="group relative w-full rounded-xl overflow-hidden aspect-square"
       style={{
         background: "rgba(255,255,255,0.03)",
-        border: "1px solid rgba(255,255,255,0.07)",
+        border: "1px solid rgba(255,255,255,0.10)",
       }}
-      aria-label={item.alt}
+      aria-label={`Open ${item.alt} in lightbox`}
     >
       {!error ? (
         <img
           src={item.src}
           alt={item.alt}
+          width={item.width || 1200}
+          height={item.height || 800}
           loading="lazy"
           decoding="async"
-          className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+          className="w-full h-full object-cover motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:scale-105"
           onLoad={() => setLoaded(true)}
           onError={() => setError(true)}
-          style={{
-            opacity: loaded ? 1 : 0,
-            transition: "opacity 0.3s ease, transform 0.5s ease",
-          }}
+          style={{ opacity: loaded ? 1 : 0, transition: "opacity 0.3s ease" }}
         />
       ) : (
-        // Error state — image failed to load
-        <div className="w-full h-full flex items-center justify-center">
-          <span className="text-white/15 text-xs font-medium">
-            Image {index + 1}
+        <div className="w-full h-full flex items-center justify-center px-3">
+          <span className="text-[#9CA3AF] text-xs font-medium text-center">
+            Image unavailable
           </span>
         </div>
       )}
 
       {/* Skeleton while loading */}
       {!loaded && !error && (
-        <div className="absolute inset-0 animate-shimmer" />
+        <div className="absolute inset-0 animate-shimmer" aria-hidden="true" />
       )}
 
-      {/* Hover overlay — minimal, functional */}
-      <div className="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-        <ZoomIn size={20} className="text-white/80" />
+      {/* Hover affordance */}
+      <div
+        className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center"
+        aria-hidden="true"
+      >
+        <ZoomIn size={20} className="text-white" />
       </div>
     </motion.button>
   );
@@ -73,175 +74,149 @@ function PhotoItem({ item, index, onClick }) {
 // VIDEO ITEM
 // ============================================================
 function VideoItem({ item, index }) {
+  const [thumbFailed, setThumbFailed] = useState(false);
+  const youtubeUrl = item.youtubeId
+    ? `https://www.youtube.com/watch?v=${item.youtubeId}`
+    : null;
+
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
+    <motion.article
+      initial={{ opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0 }}
-      transition={{ duration: 0.4, delay: index * 0.06 }}
-      className="group relative rounded-2xl overflow-hidden"
-      style={{
-        background: "rgba(255,255,255,0.022)",
-        border: "1px solid rgba(255,255,255,0.08)",
-      }}
+      transition={{ duration: 0.3, delay: Math.min(index * 0.05, 0.3) }}
+      className="group rounded-2xl overflow-hidden card-base flex flex-col"
     >
-      {/* Thumbnail / placeholder */}
+      {/* Thumbnail: fixed height reserves space before the image loads */}
       <div
-        className="relative flex items-center justify-center"
+        className="relative flex items-center justify-center overflow-hidden"
         style={{
           height: "180px",
-          background:
-            "linear-gradient(160deg, rgba(59,130,246,0.07) 0%, rgba(139,92,246,0.05) 100%)",
-          borderBottom: "1px solid rgba(255,255,255,0.06)",
+          background: "#111111",
+          borderBottom: "1px solid rgba(255,255,255,0.10)",
         }}
       >
-        {item.youtubeId ? (
-          // If YouTube ID exists, show embed thumbnail
+        {item.youtubeId && !thumbFailed && (
           <img
             src={`https://img.youtube.com/vi/${item.youtubeId}/mqdefault.jpg`}
-            alt={item.title}
+            alt={`${item.title} video thumbnail`}
+            width={320}
+            height={180}
+            loading="lazy"
+            decoding="async"
+            onError={() => setThumbFailed(true)}
             className="absolute inset-0 w-full h-full object-cover"
           />
-        ) : null}
+        )}
 
-        {/* Play button — functional icon usage */}
-        <button
-          className="relative z-10 w-12 h-12 rounded-full flex items-center justify-center transition-all"
-          style={{
-            background: item.youtubeId
-              ? "rgba(0,0,0,0.6)"
-              : "rgba(255,255,255,0.08)",
-            border: "1px solid rgba(255,255,255,0.18)",
-          }}
-          onClick={() => {
-            if (item.youtubeId) {
-              window.open(
-                `https://www.youtube.com/watch?v=${item.youtubeId}`,
-                "_blank",
-              );
-            }
-          }}
-          aria-label={`Play ${item.title}`}
-          disabled={!item.youtubeId}
-        >
-          <Play size={18} className="text-white ml-0.5" fill="white" />
-        </button>
+        {youtubeUrl && (
+          <a
+            href={youtubeUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="relative z-10 w-12 h-12 rounded-full flex items-center justify-center bg-black/70 border border-white/25 text-white hover:bg-black/85 hover:border-white/50 transition-colors"
+            aria-label={`Watch ${item.title} on YouTube (opens in new tab)`}
+          >
+            <Play size={18} className="ml-0.5" fill="currentColor" aria-hidden="true" />
+          </a>
+        )}
 
-        {/* Tag — top right */}
-        <span
-          className="absolute top-3 right-3 text-xs font-semibold px-2.5 py-1 rounded-lg"
-          style={{
-            background: "rgba(59,130,246,0.15)",
-            color: "#60A5FA",
-            border: "1px solid rgba(59,130,246,0.25)",
-          }}
-        >
-          {item.tag}
-        </span>
+        {item.tag && (
+          <span className="absolute top-3 right-3 z-10 text-xs font-semibold px-2.5 py-1 rounded-md bg-[#3B82F6]/15 text-[#60A5FA] border border-[#3B82F6]/30">
+            {item.tag}
+          </span>
+        )}
       </div>
 
       <div className="p-5">
-        <h4 className="font-display font-bold text-white/88 text-base mb-1.5">
+        <h4 className="font-display font-bold text-[#F3F4F6] text-base mb-1.5">
           {item.title}
         </h4>
-        <p className="text-sm text-white/45 leading-relaxed">
+        <p className="text-sm text-[#A1A1AA] leading-relaxed">
           {item.description}
         </p>
-        {/* TODO: Add YouTube link and update description in gallery.js */}
-        {!item.youtubeId && (
-          <p className="text-xs text-white/22 mt-3 italic">
-            Video link not yet added
-          </p>
-        )}
       </div>
-    </motion.div>
+    </motion.article>
   );
 }
 
 // ============================================================
-// CREATIVE / GRAPHIC ITEM
+// CREATIVE / MOTION ITEM
+// A native link when it has a video, otherwise a plain card.
 // ============================================================
 function CreativeItem({ item, index }) {
+  const [thumbFailed, setThumbFailed] = useState(false);
+  const hasVideo = Boolean(item.youtubeId);
+  const Wrapper = hasVideo ? motion.a : motion.div;
+  const linkProps = hasVideo
+    ? {
+        href: `https://www.youtube.com/watch?v=${item.youtubeId}`,
+        target: "_blank",
+        rel: "noopener noreferrer",
+      }
+    : {};
+  const thumbSrc = item.youtubeId
+    ? `https://img.youtube.com/vi/${item.youtubeId}/mqdefault.jpg`
+    : item.image;
+
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
+    <Wrapper
+      {...linkProps}
+      initial={{ opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0 }}
-      transition={{ duration: 0.4, delay: index * 0.06 }}
-      className="group rounded-2xl overflow-hidden cursor-pointer"
-      style={{
-        background: "rgba(255,255,255,0.022)",
-        border: "1px solid rgba(255,255,255,0.08)",
-      }}
-      onClick={() => {
-        if (item.youtubeId) {
-          window.open(`https://www.youtube.com/watch?v=${item.youtubeId}`, "_blank");
-        }
-      }}
+      transition={{ duration: 0.3, delay: Math.min(index * 0.05, 0.3) }}
+      className="group rounded-2xl overflow-hidden card-base flex flex-col"
     >
       {/* Preview area */}
       <div
-        className="relative flex items-end p-4"
+        className="relative flex items-end p-4 overflow-hidden"
         style={{
           height: "140px",
-          background: item.youtubeId
-            ? "transparent"
-            : item.image
-            ? `url(${item.image}) center/cover`
-            : `linear-gradient(160deg, ${item.color}10 0%, ${item.color}04 100%)`,
-          borderBottom: "1px solid rgba(255,255,255,0.06)",
-          overflow: "hidden",
+          background: "#111111",
+          borderBottom: "1px solid rgba(255,255,255,0.10)",
         }}
       >
-        {/* YouTube thumbnail if available */}
-        {item.youtubeId && (
+        {thumbSrc && !thumbFailed && (
           <img
-            src={`https://img.youtube.com/vi/${item.youtubeId}/mqdefault.jpg`}
-            alt={item.title}
-            className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+            src={thumbSrc}
+            alt=""
+            width={320}
+            height={180}
+            loading="lazy"
+            decoding="async"
+            onError={() => setThumbFailed(true)}
+            className="absolute inset-0 w-full h-full object-cover motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:scale-105"
           />
         )}
-        {/* Dark overlay */}
-        <div className="absolute inset-0 bg-black/30 group-hover:bg-black/20 transition-colors" />
-        {/* Play icon if YouTube */}
-        {item.youtubeId && (
-          <div className="absolute inset-0 flex items-center justify-center">
-            <div className="w-10 h-10 rounded-full flex items-center justify-center"
-              style={{ background: "rgba(0,0,0,0.6)", border: "1px solid rgba(255,255,255,0.2)" }}>
-              <Play size={16} className="text-white ml-0.5" fill="white" />
-            </div>
+        <div className="absolute inset-0 bg-black/30" aria-hidden="true" />
+        {hasVideo && (
+          <div className="absolute inset-0 flex items-center justify-center" aria-hidden="true">
+            <span
+              className="w-11 h-11 rounded-full flex items-center justify-center text-white"
+              style={{ background: "rgba(0,0,0,0.65)", border: "1px solid rgba(255,255,255,0.22)" }}
+            >
+              <Play size={16} className="ml-0.5" fill="currentColor" />
+            </span>
           </div>
         )}
-        {/* Tag */}
-        <span
-          className="text-xs font-semibold px-2.5 py-1 rounded-lg relative z-10"
-          style={{
-            background: `${item.color}18`,
-            color: item.color,
-            border: `1px solid ${item.color}25`,
-          }}
-        >
-          {item.tag}
-        </span>
+        {item.tag && (
+          <span className="relative z-10 text-xs font-semibold px-2.5 py-1 rounded-md bg-[#3B82F6]/15 text-[#60A5FA] border border-[#3B82F6]/30">
+            {item.tag}
+          </span>
+        )}
       </div>
 
       <div className="p-5">
-        <h4 className="font-display font-bold text-white/88 text-base mb-1.5">
+        <h4 className="font-display font-bold text-[#F3F4F6] text-base mb-1.5">
           {item.title}
+          {hasVideo && <span className="sr-only"> (opens YouTube in a new tab)</span>}
         </h4>
-        <p className="text-sm text-white/45 leading-relaxed">
+        <p className="text-sm text-[#A1A1AA] leading-relaxed">
           {item.description}
         </p>
-        {!item.image && !item.youtubeId && (
-          <p className="text-xs text-white/22 mt-3 italic">
-            Preview image not yet added
-          </p>
-        )}
       </div>
-    </motion.div>
+    </Wrapper>
   );
 }
-
 
 // ============================================================
 // GALLERY SECTION
@@ -300,54 +275,56 @@ export default function Gallery() {
   return (
     <section
       id="gallery"
-      className="section-padding relative overflow-hidden"
+      className="section-padding relative"
       aria-label="Gallery section"
     >
-      <div className="absolute inset-0 grid-pattern opacity-20" />
-
       <div className="max-w-7xl mx-auto px-6">
+        {/* Header row: title left, category tabs right */}
         <motion.div
           ref={ref}
-          initial={{ opacity: 0, y: 40 }}
+          initial={{ opacity: 0, y: 24 }}
           animate={inView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.8 }}
-          className="flex flex-col gap-4 mb-12"
+          transition={{ duration: 0.6 }}
+          className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6 mb-10"
         >
-          <span className="section-subtitle">Creative Work</span>
-          <h2 className="section-title font-display">
-            Gallery & <span className="text-gradient-blue">Showcase</span>
-          </h2>
-          <p className="text-white/50 text-lg max-w-xl leading-relaxed">
-            Photography, video production, graphic design, and motion work.
-          </p>
-        </motion.div>
+          <div className="flex flex-col gap-3">
+            <span className="section-label">Creative work</span>
+            <h2 className="section-title font-display">
+              Gallery &amp; <span className="text-accent">showcase</span>
+            </h2>
+          </div>
 
-        {/* Tabs — text only, no decorative symbols */}
-        <div className="flex flex-wrap gap-2 mb-10">
-          {galleryCategories.map((cat) => (
-            <motion.button
-              key={cat.id}
-              onClick={() => setActiveTab(cat.id)}
-              whileTap={{ scale: 0.97 }}
-              className={`px-5 py-2.5 rounded-xl text-sm font-semibold transition-all duration-250 ${
-                activeTab === cat.id
-                  ? "bg-white text-black"
-                  : "glass border border-white/10 text-white/55 hover:text-white hover:border-white/20"
-              }`}
-            >
-              {cat.label}
-            </motion.button>
-          ))}
-        </div>
+          <div className="flex flex-wrap gap-2" role="group" aria-label="Gallery categories">
+            {galleryCategories.map((cat) => {
+              const isActive = activeTab === cat.id;
+              return (
+                <motion.button
+                  key={cat.id}
+                  type="button"
+                  onClick={() => setActiveTab(cat.id)}
+                  whileTap={{ scale: 0.98 }}
+                  aria-pressed={isActive}
+                  className={`inline-flex items-center min-h-[44px] px-5 rounded-xl text-sm font-semibold transition-colors duration-200 border ${
+                    isActive
+                      ? "bg-[#F3F4F6] text-[#080808] border-[#F3F4F6]"
+                      : "bg-white/5 text-[#D1D5DB] border-white/10 hover:text-white hover:border-white/25"
+                  }`}
+                >
+                  {cat.label}
+                </motion.button>
+              );
+            })}
+          </div>
+        </motion.div>
 
         {/* Content */}
         <AnimatePresence mode="wait">
           <motion.div
             key={activeTab}
-            initial={{ opacity: 0, y: 16 }}
+            initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -16 }}
-            transition={{ duration: 0.35 }}
+            exit={{ opacity: 0, y: -12 }}
+            transition={{ duration: 0.25 }}
           >
             {renderContent()}
           </motion.div>

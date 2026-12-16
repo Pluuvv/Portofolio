@@ -1,13 +1,25 @@
 import { motion } from 'framer-motion'
 
-const levelColors = {
-  Advanced: { bg: 'rgba(59,130,246,0.12)', border: 'rgba(59,130,246,0.3)', text: '#60A5FA' },
-  Intermediate: { bg: 'rgba(139,92,246,0.12)', border: 'rgba(139,92,246,0.3)', text: '#A78BFA' },
-  Beginner: { bg: 'rgba(249,115,22,0.12)', border: 'rgba(249,115,22,0.3)', text: '#FB923C' },
+const levelStyles = {
+  Advanced: {
+    badgeBg: 'rgba(59,130,246,0.16)',
+    badgeBorder: 'rgba(59,130,246,0.35)',
+    badgeText: '#60A5FA',
+  },
+  Intermediate: {
+    badgeBg: 'rgba(255,255,255,0.06)',
+    badgeBorder: 'rgba(255,255,255,0.14)',
+    badgeText: '#D1D5DB',
+  },
+  Beginner: {
+    badgeBg: 'transparent',
+    badgeBorder: 'rgba(255,255,255,0.18)',
+    badgeText: '#A1A1AA',
+  },
 }
 
 export default function SkillChip({ name, level, index = 0 }) {
-  const colors = levelColors[level] || levelColors.Intermediate
+  const styles = levelStyles[level] || levelStyles.Intermediate
 
   return (
     <motion.div
@@ -15,19 +27,18 @@ export default function SkillChip({ name, level, index = 0 }) {
       whileInView={{ opacity: 1, scale: 1 }}
       viewport={{ once: true }}
       transition={{ duration: 0.3, delay: index * 0.04 }}
-      whileHover={{ scale: 1.05, y: -2 }}
-      className="inline-flex items-center gap-2 px-3 py-2 rounded-xl text-sm font-medium cursor-default"
-      style={{
-        background: colors.bg,
-        border: `1px solid ${colors.border}`,
-        color: colors.text,
-      }}
+      whileHover={{ scale: 1.03, y: -2 }}
+      className="inline-flex items-center gap-2 px-3 py-2 rounded-xl text-sm font-medium cursor-default bg-[#181818] border border-white/10"
     >
-      <span className="text-white/80">{name}</span>
+      <span className="text-[#F3F4F6]">{name}</span>
       {level && (
         <span
-          className="text-xs px-1.5 py-0.5 rounded-md"
-          style={{ background: colors.border, color: colors.text }}
+          className="text-xs px-1.5 py-0.5 rounded-md font-medium"
+          style={{
+            background: styles.badgeBg,
+            border: `1px solid ${styles.badgeBorder}`,
+            color: styles.badgeText,
+          }}
         >
           {level}
         </span>

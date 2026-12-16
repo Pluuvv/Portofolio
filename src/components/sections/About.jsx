@@ -1,163 +1,98 @@
-import { motion } from 'framer-motion'
-import { useInView } from 'react-intersection-observer'
-
-const sectionVariants = {
-  hidden: { opacity: 0 },
-  show: { opacity: 1, transition: { staggerChildren: 0.15 } },
-}
-
-const itemUp = {
-  hidden: { opacity: 0, y: 24 },
-  show: { opacity: 1, y: 0, transition: { duration: 0.55, ease: [0.25, 0.46, 0.45, 0.94] } },
-}
-
-// ============================================================
-// DISCIPLINES
-// CONTENT UPDATE REQUIRED
-// Update labels and tool descriptions to match your actual work.
-// Remove disciplines you haven't worked with professionally.
-// ============================================================
 const disciplines = [
-  { label: 'Android Development', desc: 'Kotlin · Jetpack Compose · Supabase · MVVM · StateFlow' },
-  { label: 'Web Development',     desc: 'PHP · CodeIgniter · JavaScript · React · MySQL' },
-  { label: 'IoT & Systems',       desc: 'System Analysis · Architecture Design · Firebase · Figma' },
-  { label: 'UI/UX Design',        desc: 'Figma · High-Fidelity Prototyping · Design Systems' },
+  { label: 'Data Science & BI', desc: 'Python, SQL, Tableau Public, Power BI, Looker Studio, ML Forecasting' },
+  { label: 'Data Engineering',  desc: 'PostgreSQL, Pentaho PDI, Prefect 3, Star Schema ETL, Data Quality' },
+  { label: 'Cloud & Backend',   desc: 'Docker, Kubernetes, ArgoCD GitOps, Prometheus, Quarkus, CodeIgniter 3' },
+  { label: 'Mobile & UI/UX',    desc: 'Kotlin, Jetpack Compose, React, Figma, System Analysis' },
 ]
 
+const approaches = [
+  { title: 'Systematic', body: 'Architecture and design choices are grounded in data requirements and user context.' },
+  { title: 'Collaborative', body: 'Experienced working across engineering teams, designers, and non-technical stakeholders.' },
+  { title: 'Iterative', body: 'Built around verification checks, feedback cycles, and measurable improvements.' },
+]
 
 export default function About() {
-  const { ref, inView } = useInView({ threshold: 0.1, triggerOnce: true })
-
   return (
-    <section id="about" className="section-padding relative overflow-hidden" aria-label="About section">
-      <div className="absolute inset-0 grid-pattern opacity-20" />
-
+    <section id="about" className="section-padding relative" aria-label="About section">
       <div className="max-w-7xl mx-auto px-6">
-        <motion.div
-          ref={ref}
-          variants={sectionVariants}
-          initial="hidden"
-          animate={inView ? 'show' : 'hidden'}
-          className="grid lg:grid-cols-[1fr,1fr] gap-20 items-start"
-        >
+        <div className="grid lg:grid-cols-[1.1fr_0.9fr] gap-16 items-start">
 
-          {/* ── Left: Bio ───────────────────────────────────── */}
-          <div className="flex flex-col gap-10">
-            <motion.div variants={itemUp} className="flex flex-col gap-4">
-              <span className="section-subtitle">About</span>
+          {/* Left: Bio */}
+          <div className="flex flex-col gap-8">
+            <div className="flex flex-col gap-3">
+              <span className="section-label">About</span>
               <h2 className="section-title font-display">
-                Design, Code,
-                <br />and Everything In Between
+                From raw data to <span className="text-accent">working systems</span>
               </h2>
-            </motion.div>
+            </div>
 
-            {/*
-              CONTENT UPDATE REQUIRED
-              Replace this bio with your own words.
-              Write in first person, professional tone.
-              Avoid generic phrases like "passionate" or "enthusiastic".
-            */}
-            <motion.div variants={itemUp} className="flex flex-col gap-5 text-white/60 text-lg leading-relaxed">
+            <div className="flex flex-col gap-5 text-[#A1A1AA] text-base sm:text-lg leading-relaxed">
               <p>
-                I'm <span className="text-white font-semibold">Yanuar Arifin Ilham</span> — an Android developer
-                building native mobile apps with Kotlin and Jetpack Compose.
-                My focus is on clean MVVM architecture, real-time data with StateFlow and Coroutines, and shipping
-                apps that work reliably offline and at scale.
+                I am <span className="text-[#F3F4F6] font-semibold">Yanuar Arifin Ilham</span>, an Information Systems
+                student at <span className="text-[#F3F4F6]">UPN Veteran Jakarta</span> (GPA 3.86) building
+                end-to-end data products, analytical warehouses, cloud-native services, and full-stack apps.
               </p>
               <p>
-                I back that up with <span className="text-white/80">full-stack web development</span> — PHP,
-                CodeIgniter, MySQL, and REST APIs — so I can build the server-side systems that mobile apps
-                depend on, not just the client. Information Systems student at{' '}
-                <span className="text-white/80">UPN Veteran Jakarta</span> (GPA 3.86).
+                On the data and engineering side, I build reproducible ETL pipelines with{' '}
+                <span className="text-[#F3F4F6]">PostgreSQL, Pentaho PDI, Prefect 3, and Python</span>, evaluate
+                forecasting models, and ship dashboards in Tableau, Power BI, Looker Studio, and Streamlit.
               </p>
               <p>
-                Beyond code: I designed the IoT architecture for{' '}
-                <span className="text-white/80">Smart Parking UPNVJ</span> and currently co-lead operations
-                for <span className="text-white/80">BEM FIK UPNVJ</span> — 1,940+ students across 7 departments.
-                That combination of technical depth and organizational experience is what I bring to a team.
+                On the software and leadership side, I work on{' '}
+                <span className="text-[#F3F4F6]">Kubernetes/GitOps services, Android and web apps</span>, and
+                serve as Vice Chairperson of <span className="text-[#F3F4F6]">BEM FIK UPNVJ</span>, coordinating
+                operations across 7 departments for 1,940+ computer science students.
               </p>
-            </motion.div>
+            </div>
 
             {/* Identity tags */}
-            <motion.div variants={itemUp} className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap gap-2">
               {[
                 'Jakarta, Indonesia',
-                '2nd Year · GPA 3.86',
+                '3rd Year (GPA 3.86)',
                 'Information Systems',
                 'UPN Veteran Jakarta',
                 'Open to Internship',
               ].map((tag) => (
-                <span
-                  key={tag}
-                  className="chip"
-                >
+                <span key={tag} className="chip text-[#D1D5DB]">
                   {tag}
                 </span>
               ))}
-            </motion.div>
-
-            {/*
-              CONTENT UPDATE REQUIRED
-              Replace this quote with something you actually believe.
-              Or remove it entirely if you prefer not to include a quote.
-            */}
-            <motion.blockquote
-              variants={itemUp}
-              className="pl-5 border-l-2 border-white/20 text-white/40 text-base leading-relaxed italic"
-            >
-              "Adept at translating complex operational requirements into data-driven digital solutions."
-            </motion.blockquote>
-          </div>
-
-          {/* ── Right: Disciplines ─────────────────────────── */}
-          <div className="flex flex-col gap-6">
-            <motion.div variants={itemUp}>
-              <span className="section-subtitle">Disciplines</span>
-            </motion.div>
-
-            {/* Clean grid — no emoji, icon-free, typography-led */}
-            <div className="grid grid-cols-2 gap-2.5">
-              {disciplines.map((disc) => (
-                <motion.div
-                  key={disc.label}
-                  variants={itemUp}
-                  whileHover={{ y: -3 }}
-                  transition={{ type: 'spring', stiffness: 300 }}
-                  className="card-base p-5 flex flex-col gap-1.5 cursor-default"
-                >
-                  <span className="font-semibold text-sm text-white/85">{disc.label}</span>
-                  <span className="text-xs text-white/38 leading-relaxed">{disc.desc}</span>
-                </motion.div>
-              ))}
             </div>
 
-            {/* Working approach — replaces emoji traits panel */}
-            <motion.div
-              variants={itemUp}
-              className="surface p-6 mt-1"
-            >
-              <p className="text-xs font-semibold uppercase tracking-widest text-white/30 mb-5">
-                Working Approach
-              </p>
-              <div className="flex flex-col gap-4">
-                {[
-                  { title: 'Systematic', body: 'Design decisions are grounded in research and user context, not aesthetic preference alone.' },
-                  { title: 'Collaborative', body: 'Comfortable working with developers, designers, and non-technical stakeholders.' },
-                  { title: 'Iterative', body: 'Comfortable with feedback cycles and refining work across multiple versions.' },
-                ].map(({ title, body }) => (
-                  <div key={title} className="flex gap-3">
-                    <div className="mt-1.5 w-1 h-1 rounded-full bg-white/25 flex-shrink-0" />
-                    <div>
-                      <span className="text-sm font-semibold text-white/75">{title} — </span>
-                      <span className="text-sm text-white/40">{body}</span>
-                    </div>
+            <blockquote className="pl-4 border-l-2 border-[#3B82F6] text-[#A1A1AA] text-base leading-relaxed italic">
+              "Translating complex operational requirements into verifiable, data-driven digital solutions."
+            </blockquote>
+          </div>
+
+          {/* Right: Typographic discipline list + working approach (no nested card stacks) */}
+          <div className="flex flex-col gap-10">
+            <div>
+              <span className="section-label block mb-4">Disciplines</span>
+              <div className="divide-y divide-white/10 border-y border-white/10">
+                {disciplines.map((disc) => (
+                  <div key={disc.label} className="py-4 flex flex-col gap-1">
+                    <h3 className="font-semibold text-base text-[#F3F4F6]">{disc.label}</h3>
+                    <p className="text-sm text-[#A1A1AA] leading-relaxed">{disc.desc}</p>
                   </div>
                 ))}
               </div>
-            </motion.div>
+            </div>
+
+            <div>
+              <span className="section-label block mb-4">Working Approach</span>
+              <div className="flex flex-col gap-4">
+                {approaches.map(({ title, body }) => (
+                  <div key={title} className="text-sm leading-relaxed">
+                    <span className="font-semibold text-[#F3F4F6]">{title}: </span>
+                    <span className="text-[#A1A1AA]">{body}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
           </div>
 
-        </motion.div>
+        </div>
       </div>
     </section>
   )

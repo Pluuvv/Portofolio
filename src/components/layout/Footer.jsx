@@ -1,72 +1,62 @@
-import { motion } from 'framer-motion'
 import { Github, Instagram, Linkedin, Mail, ArrowUp } from 'lucide-react'
 
-// TODO: Update all social URLs to match your actual profiles
 const socials = [
-  // TODO: Confirm GitHub username
   { icon: Github, href: 'https://github.com/Pluuvv', label: 'GitHub' },
-  // TODO: Add real LinkedIn URL
   { icon: Linkedin, href: 'https://linkedin.com/in/yanuararifinilham', label: 'LinkedIn' },
-  // TODO: Confirm Instagram handle
   { icon: Instagram, href: 'https://www.instagram.com/yyanuarif/', label: 'Instagram' },
-  // TODO: Replace with your actual email
   { icon: Mail, href: 'mailto:yanuararifinilham2019@gmail.com', label: 'Email' },
 ]
-
 
 export default function Footer() {
   const scrollToTop = () => window.scrollTo({ top: 0, behavior: 'smooth' })
 
   return (
-    <footer className="relative border-t border-white/06 bg-surface">
-      <div className="max-w-7xl mx-auto px-6 py-16">
+    <footer className="relative border-t border-white/10 bg-[#111111]">
+      <div className="max-w-7xl mx-auto px-6 py-14">
         <div className="flex flex-col md:flex-row items-center justify-between gap-8">
           {/* Brand */}
           <div className="flex flex-col items-center md:items-start gap-2">
             <div className="flex items-center gap-3">
-              <div className="w-8 h-8 rounded-lg bg-white flex items-center justify-center">
-                <span className="text-base font-bold text-black font-display">Y</span>
+              <div className="w-8 h-8 rounded-lg bg-[#F3F4F6] flex items-center justify-center">
+                <span className="text-base font-bold text-[#080808] font-display">Y</span>
               </div>
-              <span className="font-display font-bold text-base">Yanuar Arifin Ilham</span>
+              <span className="font-display font-bold text-base text-[#F3F4F6]">Yanuar Arifin Ilham</span>
             </div>
-            <p className="text-sm text-white/40">
-              Designing Digital Experiences That Actually Work.
+            <p className="text-sm text-[#A1A1AA]">
+              Data pipelines, BI analytics, cloud systems, and full-stack software.
             </p>
           </div>
 
           {/* Socials */}
           <div className="flex items-center gap-3">
             {socials.map(({ icon: Icon, href, label }) => (
-              <motion.a
+              <a
                 key={label}
                 href={href}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={label}
-                whileHover={{ scale: 1.1, y: -2 }}
-                whileTap={{ scale: 0.95 }}
-                className="p-3 rounded-xl glass text-white/50 hover:text-white hover:border-white/20 transition-colors"
+                className="w-11 h-11 min-w-[44px] flex-shrink-0 rounded-lg surface-interactive flex items-center justify-center text-[#A1A1AA] hover:text-[#F3F4F6]"
               >
-                <Icon size={18} />
-              </motion.a>
+                <Icon size={18} aria-hidden="true" />
+              </a>
             ))}
           </div>
 
           {/* Back to top */}
-          <motion.button
+          <button
+            type="button"
             onClick={scrollToTop}
-            whileHover={{ scale: 1.05, y: -2 }}
-            whileTap={{ scale: 0.95 }}
-            className="p-3 rounded-xl glass text-white/50 hover:text-white transition-colors"
+            className="w-11 h-11 min-w-[44px] flex-shrink-0 rounded-lg surface-interactive flex items-center justify-center text-[#A1A1AA] hover:text-[#F3F4F6]"
             aria-label="Back to top"
           >
-            <ArrowUp size={18} />
-          </motion.button>
+            <ArrowUp size={18} aria-hidden="true" />
+          </button>
         </div>
 
-        <div className="mt-12 pt-8 border-t border-white/06 flex flex-col md:flex-row items-center justify-between gap-4 text-sm text-white/30">
+        <div className="mt-10 pt-6 border-t border-white/10 flex flex-col md:flex-row items-center justify-between gap-4 text-sm text-[#9CA3AF]">
           <p>© 2026 Yanuar Arifin Ilham. All rights reserved.</p>
-          <p>Built with React + Vite + Framer Motion</p>
+          <p>Built with React and Vite</p>
         </div>
       </div>
     </footer>

@@ -1,91 +1,151 @@
-import { motion, AnimatePresence } from 'framer-motion'
+import { useEffect, useRef, useCallback } from 'react'
+import { motion } from 'framer-motion'
 import { X, ChevronLeft, ChevronRight } from 'lucide-react'
-import { useEffect, useCallback } from 'react'
 
 export default function GalleryLightbox({ images, currentIndex, onClose, onPrev, onNext }) {
   const current = images[currentIndex]
+  const dialogRef = useRef(null)
+  const closeRef = useRef(null)
+  const restoreRef = useRef(null)
 
   const handleKeyDown = useCallback((e) => {
-    if (e.key === 'Escape') onClose()
-    if (e.key === 'ArrowLeft') onPrev()
-    if (e.key === 'ArrowRight') onNext()
+    if (e.key === 'Escape') {
+      e.preventDefault()
+      onClose()
+      return
+    }
+    if (e.key === 'ArrowLeft') {
+      e.preventDefault()
+      onPrev()
+      return
+    }
+    if (e.key === 'ArrowRight') {
+      e.preventDefault()
+      onNext()
+      return
+    }
+    if (e.key === 'Tab') {
+      const dialog = dialogRef.current
+      if (!dialog) return
+      const focusable = Array.from(
+        dialog.querySelectorAll('button:not([disabled]), [href], [tabindex]:not([tabindex="-1"])')
+      )
+      if (focusable.length === 0) {
+        e.preventDefault()
+        dialog.focus()
+        return
+      }
+      const first = focusable[0]
+      const last = focusable[focusable.length - 1]
+      const active = document.activeElement
+      if (e.shiftKey) {
+        if (active === first || !dialog.contains(active)) {
+          e.preventDefault()
+          last.focus()
+        }
+      } else if (active === last || !dialog.contains(active)) {
+        e.preventDefault()
+        first.focus()
+      }
+    }
   }, [onClose, onPrev, onNext])
 
   useEffect(() => {
-    document.addEventListener('keydown', handleKeyDown)
+    restoreRef.current = document.activeElement
+    const previousOverflow = document.body.style.overflow
     document.body.style.overflow = 'hidden'
+    closeRef.current?.focus()
     return () => {
-      document.removeEventListener('keydown', handleKeyDown)
-      document.body.style.overflow = ''
+      document.body.style.overflow = previousOverflow
+      if (restoreRef.current && typeof restoreRef.current.focus === 'function') {
+        restoreRef.current.focus()
+      }
     }
+  }, [])
+
+  useEffect(() => {
+    document.addEventListener('keydown', handleKeyDown)
+    return () => document.removeEventListener('keydown', handleKeyDown)
   }, [handleKeyDown])
 
   if (!current) return null
 
+  const controlClass =
+    'absolute z-10 w-11 h-11 rounded-full flex items-center justify-center bg-[#181818] border border-white/20 text-[#F3F4F6] hover:bg-white/10 hover:border-white/40 transition-colors'
+
   return (
-    <AnimatePresence>
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        exit={{ opacity: 0 }}
-        transition={{ duration: 0.3 }}
-        className="fixed inset-0 z-[100] flex items-center justify-center"
-        style={{ background: 'rgba(5,5,5,0.97)' }}
-        onClick={onClose}
+    <motion.div
+      ref={dialogRef}
+      role="dialog"
+      aria-modal="true"
+      aria-label={`Photograph ${currentIndex + 1} of ${images.length}`}
+      tabIndex={-1}
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.2 }}
+      className="fixed inset-0 z-[100] flex items-center justify-center"
+      style={{ background: 'rgba(5,5,5,0.97)' }}
+      onClick={onClose}
+    >
+      {/* Close button */}
+      <button
+        ref={closeRef}
+        type="button"
+        onClick={(e) => { e.stopPropagation(); onClose() }}
+        className={`${controlClass} top-4 right-4 sm:top-6 sm:right-6`}
+        aria-label="Close lightbox"
       >
-        {/* Close button */}
+        <X size={20} aria-hidden="true" />
+      </button>
+
+      {/* Counter */}
+      <div className="absolute top-4 left-4 sm:top-6 sm:left-6 text-sm text-[#D1D5DB] font-medium" aria-hidden="true">
+        {currentIndex + 1} / {images.length}
+      </div>
+
+      {/* Previous */}
+      {currentIndex > 0 && (
         <button
-          onClick={onClose}
-          className="absolute top-6 right-6 p-3 rounded-full glass text-white/70 hover:text-white hover:border-white/20 transition-all z-10"
-          aria-label="Close lightbox"
+          type="button"
+          onClick={(e) => { e.stopPropagation(); onPrev() }}
+          className={`${controlClass} left-4 sm:left-6 top-1/2 -translate-y-1/2`}
+          aria-label="Previous image"
         >
-          <X size={20} />
+          <ChevronLeft size={22} aria-hidden="true" />
         </button>
+      )}
 
-        {/* Counter */}
-        <div className="absolute top-6 left-6 text-sm text-white/50 font-medium">
-          {currentIndex + 1} / {images.length}
-        </div>
-
-        {/* Prev */}
-        {currentIndex > 0 && (
-          <button
-            onClick={(e) => { e.stopPropagation(); onPrev() }}
-            className="absolute left-6 p-3 rounded-full glass text-white/70 hover:text-white transition-all z-10"
-            aria-label="Previous image"
-          >
-            <ChevronLeft size={24} />
-          </button>
-        )}
-
-        {/* Next */}
-        {currentIndex < images.length - 1 && (
-          <button
-            onClick={(e) => { e.stopPropagation(); onNext() }}
-            className="absolute right-6 p-3 rounded-full glass text-white/70 hover:text-white transition-all z-10"
-            aria-label="Next image"
-          >
-            <ChevronRight size={24} />
-          </button>
-        )}
-
-        {/* Image */}
-        <motion.div
-          key={currentIndex}
-          initial={{ scale: 0.9, opacity: 0 }}
-          animate={{ scale: 1, opacity: 1 }}
-          transition={{ duration: 0.3, ease: [0.34, 1.56, 0.64, 1] }}
-          onClick={(e) => e.stopPropagation()}
-          className="max-w-5xl max-h-[85vh] mx-auto px-20"
+      {/* Next */}
+      {currentIndex < images.length - 1 && (
+        <button
+          type="button"
+          onClick={(e) => { e.stopPropagation(); onNext() }}
+          className={`${controlClass} right-4 sm:right-6 top-1/2 -translate-y-1/2`}
+          aria-label="Next image"
         >
-          <img
-            src={current.src}
-            alt={current.alt}
-            className="max-w-full max-h-[85vh] object-contain rounded-xl"
-            style={{ boxShadow: '0 0 80px rgba(0,0,0,0.8)' }}
-          />
-        </motion.div>
+          <ChevronRight size={22} aria-hidden="true" />
+        </button>
+      )}
+
+      {/* Image */}
+      <motion.div
+        key={currentIndex}
+        initial={{ scale: 0.97, opacity: 0 }}
+        animate={{ scale: 1, opacity: 1 }}
+        transition={{ duration: 0.2, ease: 'easeOut' }}
+        onClick={(e) => e.stopPropagation()}
+        className="max-w-5xl max-h-[85vh] mx-auto px-16 sm:px-20"
+      >
+        <img
+          src={current.src}
+          alt={current.alt}
+          width={current.width || 1200}
+          height={current.height || 800}
+          decoding="async"
+          className="max-w-full max-h-[85vh] object-contain rounded-xl"
+          style={{ boxShadow: '0 20px 60px rgba(0,0,0,0.6)' }}
+        />
       </motion.div>
-    </AnimatePresence>
+    </motion.div>
   )
 }

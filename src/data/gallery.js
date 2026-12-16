@@ -5,22 +5,38 @@
 export const galleryCategories = [
   { id: "photography", label: "Photography" },
   { id: "videography", label: "Videography" },
-  // { id: "graphic", label: "Graphic Design" }, // TODO: Re-enable once real images are added
+  // { id: "graphic", label: "Graphic Design" }, // Re-enable once real images are added
   { id: "motion",      label: "Motion & 3D" },
 ];
 
 // ============================================================
-// PHOTOGRAPHY – public/assets/photos/1.webp ”¦ 8.webp
+// PHOTOGRAPHY: public/assets/photos/1.webp to 34.webp
 // ============================================================
 
 const base = import.meta.env.BASE_URL;
 
-export const photoGallery = Array.from({ length: 34 }, (_, i) => ({
-  id: i + 1,
-  src: `${base}assets/photos/${i + 1}.webp`,
-  alt: `Photography – ${i + 1}`,
-  category: "photography",
-}));
+// Intrinsic dimensions measured from the source files, in 1..34 order
+const photoDimensions = [
+  [600, 900], [1200, 800], [1200, 676], [507, 900], [1200, 800],
+  [600, 900], [600, 900], [1200, 800], [1200, 800], [1200, 800],
+  [1200, 800], [1200, 800], [1200, 800], [1200, 800], [1200, 800],
+  [1200, 800], [1200, 800], [1200, 800], [1200, 800], [1200, 800],
+  [1200, 800], [1200, 800], [1200, 800], [1200, 800], [1200, 800],
+  [800, 1200], [1200, 800], [800, 1200], [1200, 800], [1200, 800],
+  [800, 1200], [1200, 800], [1200, 800], [1200, 675],
+];
+
+export const photoGallery = Array.from({ length: 34 }, (_, i) => {
+  const [width, height] = photoDimensions[i];
+  return {
+    id: i + 1,
+    src: `${base}assets/photos/${i + 1}.webp`,
+    alt: `Photography portfolio image ${i + 1}`,
+    width,
+    height,
+    category: "photography",
+  };
+});
 
 // ============================================================
 // VIDEOGRAPHY
@@ -29,15 +45,15 @@ export const photoGallery = Array.from({ length: 34 }, (_, i) => ({
 export const videoGallery = [
   {
     id: 1,
-    title: "COBRA 2026 Vol. 1 – Full Film",
-    description: "Full documentary film for COBRA (Computer Celebrate Graduation) 2026 – graduation celebration event from the Faculty of Computer Science UPNVJ.",
+    title: "COBRA 2026 Vol. 1: Full Film",
+    description: "Full documentary film for COBRA (Computer Celebrate Graduation) 2026, the graduation celebration event from the Faculty of Computer Science UPNVJ.",
     youtubeId: "waKMJYuEc6w",
     category: "videography",
     tag: "Event Film",
   },
   {
     id: 2,
-    title: "COBRA 2026 Vol. 2 – Highlights",
+    title: "COBRA 2026 Vol. 2: Highlights",
     description: "Highlight reel and second volume of the COBRA 2026 graduation event coverage for FIK UPNVJ.",
     youtubeId: "CXW5OX2JlfY",
     category: "videography",
@@ -45,7 +61,7 @@ export const videoGallery = [
   },
   {
     id: 3,
-    title: "Company Profile – BEM FIK 2025",
+    title: "Company Profile: BEM FIK 2025",
     description: "Official company profile for BEM FIK UPNVJ 2025, Kabinet Akasha Vartha. Showcases the cabinet's vision, programs, and team.",
     youtubeId: "No-Y1BNCi4M",
     category: "videography",
@@ -53,7 +69,7 @@ export const videoGallery = [
   },
   {
     id: 4,
-    title: "Teaser – FIK FAIR 2026",
+    title: "Teaser: FIK FAIR 2026",
     description: "Official teaser video for FIK FAIR 2026, the annual festival of the Faculty of Computer Science UPNVJ.",
     youtubeId: "ysQ3671bzPU",
     category: "videography",
@@ -61,7 +77,7 @@ export const videoGallery = [
   },
   {
     id: 5,
-    title: "Engagement – Adnan & Intan",
+    title: "Engagement: Adnan & Intan",
     description: "Cinematic engagement ceremony coverage. Capturing intimate moments and celebration in a warm, documentary style.",
     youtubeId: "NkmBjXSNmVc",
     category: "videography",
@@ -69,8 +85,8 @@ export const videoGallery = [
   },
   {
     id: 6,
-    title: "Video LENTERA – MKWK UPNVJ",
-    description: "Documentary for Kelompok 1 HABIBIE: 'Habibie: Cendekiawan, Pemimpin dan Arsitek Demokrasi Indonesia' – LENTERA MKWK UPNVJ program.",
+    title: "Video LENTERA: MKWK UPNVJ",
+    description: "Documentary for Kelompok 1 HABIBIE: 'Habibie: Cendekiawan, Pemimpin dan Arsitek Demokrasi Indonesia' as part of the LENTERA MKWK UPNVJ program.",
     youtubeId: "8w3pXi424Zw",
     category: "videography",
     tag: "Documentary",
@@ -94,7 +110,7 @@ export const videoGallery = [
 ];
 
 // ============================================================
-// GRAPHIC DESIGN
+// GRAPHIC DESIGN (tab hidden until real images are available)
 // ============================================================
 
 export const graphicGallery = [
@@ -105,16 +121,14 @@ export const graphicGallery = [
     description: "Poster design for open recruitment campaign for BEM FIK UPNVJ.",
     category: "graphic",
     tag: "Poster",
-    color: "#3B82F6",
   },
   {
     id: 2,
-    title: "PKKMB FIK 2026 – Visual Identity",
+    title: "PKKMB FIK 2026: Visual Identity",
     image: null,
     description: "Brand identity system for orientation week 2026. Deliverables include logo, color palette, typography, and templates.",
     category: "graphic",
     tag: "Brand Identity",
-    color: "#8B5CF6",
   },
   {
     id: 3,
@@ -123,70 +137,44 @@ export const graphicGallery = [
     description: "A series of campaign posters for various faculty events and initiatives.",
     category: "graphic",
     tag: "Campaign",
-    color: "#F97316",
   },
   {
     id: 4,
-    title: "API – Visual Collateral",
+    title: "API: Visual Collateral",
     image: null,
     description: "Visual materials for a technical project or event.",
     category: "graphic",
     tag: "Design Collateral",
-    color: "#10B981",
   },
   {
     id: 5,
-    title: "UKOM SMK – Educational Materials",
+    title: "UKOM SMK: Educational Materials",
     image: null,
     description: "Visual materials produced for a vocational examination context.",
     category: "graphic",
     tag: "Educational",
-    color: "#EC4899",
   },
 ];
 
 // ============================================================
-// MOTION & 3D
+// MOTION & 3D (only entries with real media)
 // ============================================================
 
 export const motionGallery = [
   {
     id: 1,
-    title: "After Effect Project: Instagram Story",
+    title: "After Effects Project: Instagram Story",
     youtubeId: "qXlvbf6Vkdo",
-    tags: ["Motion Graphic", "After Effects"],
+    category: "motion",
+    tag: "Motion Graphic",
+    description: "Short-form Instagram Story animation built in Adobe After Effects.",
   },
   {
     id: 2,
     title: "Twibbon PKKMB FIK 2025",
-    image: null,
     description: "Motion graphic twibbon frame for PKKMB FIK UPNVJ 2025. Animated overlay designed for social media sharing.",
     youtubeId: "MRjkXiYi1Xc",
     category: "motion",
     tag: "Motion Graphic",
-    color: "#8B5CF6",
-  },
-  {
-    id: 3,
-    title: "Logo Animation",
-    image: null,
-    description: "Animated logo reveal. Add details about the organization, tools used, and final output.",
-    youtubeId: null,
-    category: "motion",
-    tag: "Logo Animation",
-    color: "#3B82F6",
-  },
-  {
-    id: 4,
-    title: "UI Motion — Prototypes",
-    image: null,
-    description: "Micro-interaction prototypes for mobile interface design.",
-    youtubeId: null,
-    category: "motion",
-    tag: "UI Animation",
-    color: "#F97316",
   },
 ];
-
-
-
