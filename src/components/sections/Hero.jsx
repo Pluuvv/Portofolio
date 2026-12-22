@@ -44,7 +44,7 @@ export default function Hero() {
     <section
       id="home"
       ref={sectionRef}
-      className="hero-section relative overflow-hidden pt-20 pb-20 lg:pt-28 lg:pb-28"
+      className="hero-section relative overflow-hidden pt-16 pb-20 lg:pt-24 lg:pb-28"
       aria-label="Hero section"
     >
       <motion.div
