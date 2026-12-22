@@ -1,8 +1,9 @@
 import { useState } from 'react'
 import { motion } from 'framer-motion'
-import { useInView } from 'react-intersection-observer'
 import { Send, Github, Instagram, Linkedin, Mail } from 'lucide-react'
 import MagneticButton from '../ui/MagneticButton'
+import Reveal from '../ui/Reveal'
+import { handleSpotlight } from '../../lib/spotlight'
 
 const CONTACT_EMAIL = 'yanuararifinilham2019@gmail.com'
 
@@ -45,7 +46,6 @@ function FieldError({ id, children }) {
 }
 
 export default function Contact() {
-  const { ref, inView } = useInView({ threshold: 0.1, triggerOnce: true })
   const [form, setForm] = useState(initialForm)
   const [errors, setErrors] = useState({})
   const [status, setStatus] = useState('idle') // idle | draft
@@ -86,23 +86,17 @@ export default function Contact() {
   }
 
   const inputClass = (hasError) =>
-    `w-full px-4 py-3 rounded-xl text-sm text-[#F3F4F6] placeholder:text-[#9CA3AF] bg-white/5 border transition-colors ${
-      hasError ? 'border-red-400/70' : 'border-white/10 hover:border-white/20'
+    `w-full px-4 py-3 rounded-xl text-sm text-[#F3F4F6] placeholder:text-[#9CA3AF] bg-black/30 border transition-colors ${
+      hasError ? 'border-red-400/70' : 'border-white/12 hover:border-white/25'
     }`
 
   return (
     <section id="contact" className="section-padding relative" aria-label="Contact section">
       <div className="max-w-7xl mx-auto px-6">
-        <motion.div
-          ref={ref}
-          initial={{ opacity: 0, y: 24 }}
-          animate={inView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.6 }}
-          className="grid lg:grid-cols-[1fr_1.2fr] gap-12 lg:gap-16 items-start"
-        >
+        <div className="contact-grid grid lg:grid-cols-[1fr_1.2fr] gap-12 lg:gap-16 items-start">
           {/* Left: info */}
           <div className="flex flex-col gap-8">
-            <div className="flex flex-col gap-4">
+            <Reveal className="flex flex-col gap-4">
               <span className="section-label">Contact</span>
               <h2 className="section-title font-display">
                 Tell me what <span className="text-accent">needs building</span>.
@@ -111,10 +105,10 @@ export default function Contact() {
                 Send a note about an internship role, a data or BI project, or a web or
                 mobile build. I usually reply within 24 to 48 hours.
               </p>
-            </div>
+            </Reveal>
 
             {/* Flat metadata strip: location and availability without a badge */}
-            <dl className="grid grid-cols-1 sm:grid-cols-2 gap-6 py-6 border-y border-white/10">
+            <Reveal delay={0.06} as="dl" className="grid grid-cols-1 sm:grid-cols-2 gap-6 py-6 border-y border-white/10">
               <div className="flex flex-col gap-1">
                 <dt className="text-xs font-semibold text-[#9CA3AF]">Based in</dt>
                 <dd className="text-sm font-medium text-[#F3F4F6]">Jakarta, Indonesia (open to remote)</dd>
@@ -123,10 +117,10 @@ export default function Contact() {
                 <dt className="text-xs font-semibold text-[#9CA3AF]">Availability</dt>
                 <dd className="text-sm font-medium text-[#F3F4F6]">Internship &amp; freelance</dd>
               </div>
-            </dl>
+            </Reveal>
 
             {/* Socials */}
-            <div className="flex flex-col gap-3">
+            <Reveal delay={0.1} className="no-print flex flex-col gap-3">
               <h3 className="text-sm font-semibold text-[#F3F4F6]">Find me on</h3>
               {socials.map(({ icon: Icon, label, handle, href }) => {
                 const isExternal = href.startsWith('http')
@@ -137,7 +131,8 @@ export default function Contact() {
                     {...(isExternal ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
                     whileHover={{ x: 4 }}
                     whileTap={{ scale: 0.99 }}
-                    className="surface-interactive flex items-center gap-4 p-4 group"
+                    onPointerMove={handleSpotlight}
+                    className="glass-card card-spot rounded-2xl flex items-center gap-4 p-4 group"
                   >
                     <span className="w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0 bg-white/5 border border-white/10 text-[#D1D5DB] group-hover:text-white transition-colors">
                       <Icon size={17} aria-hidden="true" />
@@ -150,15 +145,14 @@ export default function Contact() {
                   </motion.a>
                 )
               })}
-            </div>
+            </Reveal>
           </div>
 
           {/* Right: form card */}
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            animate={inView ? { opacity: 1, y: 0 } : {}}
-            transition={{ delay: 0.1, duration: 0.5 }}
-            className="surface border border-white/10 rounded-2xl p-6 sm:p-8"
+          <Reveal
+            delay={0.1}
+            onPointerMove={handleSpotlight}
+            className="no-print glass-card card-spot rounded-2xl p-6 sm:p-8"
           >
             <div className="flex items-start gap-3 mb-6">
               <span className="w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0 bg-[#3B82F6]/10 border border-[#3B82F6]/30 text-[#60A5FA]">
@@ -281,8 +275,25 @@ export default function Contact() {
                 ) : null}
               </p>
             </form>
-          </motion.div>
-        </motion.div>
+          </Reveal>
+
+          {/* Print/PDF contact summary replaces the interactive form */}
+          <div className="print-only contact-print">
+            <p className="text-sm text-[#A1A1AA] leading-relaxed">
+              <strong className="text-[#F3F4F6]">Email:</strong> {CONTACT_EMAIL}
+            </p>
+            <p className="text-sm text-[#A1A1AA] leading-relaxed">
+              <strong className="text-[#F3F4F6]">Location:</strong> Jakarta, Indonesia (open to remote)
+            </p>
+            <p className="text-sm text-[#A1A1AA] leading-relaxed">
+              <strong className="text-[#F3F4F6]">Availability:</strong> Internship &amp; freelance
+            </p>
+            <p className="text-sm text-[#A1A1AA] leading-relaxed">
+              <strong className="text-[#F3F4F6]">Profiles:</strong> github.com/Pluuvv ·
+              linkedin.com/in/yanuararifinilham · instagram.com/yyanuarif
+            </p>
+          </div>
+        </div>
       </div>
     </section>
   )

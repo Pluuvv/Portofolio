@@ -1,7 +1,7 @@
-﻿import { motion } from 'framer-motion'
-import { useInView } from 'react-intersection-observer'
-import { Download, FileText } from 'lucide-react'
+﻿import { Download, FileText } from 'lucide-react'
 import MagneticButton from '../ui/MagneticButton'
+import Reveal from '../ui/Reveal'
+import { handleSpotlight } from '../../lib/spotlight'
 
 const resumeHighlights = [
   {
@@ -37,48 +37,42 @@ const quickFacts = [
 ]
 
 export default function Resume() {
-  const { ref, inView } = useInView({ threshold: 0.1, triggerOnce: true })
-
   return (
     <section id="resume" className="section-padding relative" aria-label="Resume section">
       {/* Resume PDF lives at public/assets/resume.pdf. Update the date line below when replacing it. */}
       <div className="max-w-7xl mx-auto px-6">
-        <motion.div
-          ref={ref}
-          initial={{ opacity: 0, y: 24 }}
-          animate={inView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.6 }}
-          className="grid lg:grid-cols-[1fr_380px] gap-12 items-start"
-        >
+        <div className="resume-grid grid lg:grid-cols-[1fr_380px] gap-12 items-start">
           {/* Left: highlights */}
           <div className="flex flex-col gap-8">
-            <div className="flex flex-col gap-3">
+            <Reveal className="flex flex-col gap-3">
               <span className="section-label">Resume</span>
               <h2 className="section-title font-display">
                 Curriculum <span className="text-accent">vitae</span>
               </h2>
-            </div>
+            </Reveal>
 
             <div className="flex flex-col gap-6">
-              {resumeHighlights.map((section) => (
+              {resumeHighlights.map((section, sectionIndex) => (
                 <div key={section.category}>
                   <h3 className="text-sm font-semibold text-[#F3F4F6] mb-3">
                     {section.category}
                   </h3>
-                  <div className="flex flex-col gap-2">
-                    {section.items.map((item) => (
-                      <div
+                  <div className="flex flex-col gap-2.5">
+                    {section.items.map((item, itemIndex) => (
+                      <Reveal
                         key={`${section.category}-${item.title}`}
-                        className="card-base px-5 py-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2"
+                        delay={Math.min((sectionIndex * 2 + itemIndex) * 0.04, 0.2)}
+                        onPointerMove={handleSpotlight}
+                        className="resume-highlight glass-card card-spot rounded-2xl px-5 py-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2"
                       >
                         <div className="min-w-0">
                           <p className="font-semibold text-[#F3F4F6] text-sm">{item.title}</p>
                           <p className="text-xs text-[#A1A1AA] mt-0.5">{item.org}</p>
                         </div>
-                        <span className="text-xs font-medium text-[#9CA3AF] flex-shrink-0 px-3 py-1.5 rounded-lg bg-[#181818] border border-white/10 whitespace-nowrap">
+                        <span className="text-xs font-medium text-[#9CA3AF] flex-shrink-0 px-3 py-1.5 rounded-lg bg-white/[0.06] border border-white/10 whitespace-nowrap">
                           {item.period}
                         </span>
-                      </div>
+                      </Reveal>
                     ))}
                   </div>
                 </div>
@@ -86,9 +80,13 @@ export default function Resume() {
             </div>
           </div>
 
-          {/* Right: single action card */}
-          <div className="lg:sticky lg:top-28 flex flex-col gap-4">
-            <div className="surface border border-white/10 rounded-2xl p-8 flex flex-col gap-6">
+          {/* Right: single action card + quick facts */}
+          <div className="resume-side lg:sticky lg:top-28 flex flex-col gap-4">
+            <Reveal
+              delay={0.08}
+              onPointerMove={handleSpotlight}
+              className="no-print glass-card card-spot rounded-2xl p-8 flex flex-col gap-6"
+            >
               <div className="flex items-center gap-4">
                 <div className="w-14 h-14 rounded-xl flex items-center justify-center flex-shrink-0 bg-[#3B82F6]/10 border border-[#3B82F6]/30">
                   <FileText size={24} className="text-[#60A5FA]" aria-hidden="true" />
@@ -118,10 +116,10 @@ export default function Resume() {
               <p className="text-xs text-[#9CA3AF] text-center">
                 Updated July 2026 · PDF format
               </p>
-            </div>
+            </Reveal>
 
             {/* Quick facts */}
-            <div className="surface border border-white/10 rounded-2xl p-6 flex flex-col gap-4">
+            <Reveal delay={0.14} className="glass-card rounded-2xl p-6 flex flex-col gap-4">
               <h4 className="font-semibold text-sm text-[#F3F4F6]">Quick facts</h4>
               {/* Confirm these details are current before publishing. */}
               {quickFacts.map(({ label, value }) => (
@@ -130,9 +128,9 @@ export default function Resume() {
                   <span className="text-sm text-[#D1D5DB]">{value}</span>
                 </div>
               ))}
-            </div>
+            </Reveal>
           </div>
-        </motion.div>
+        </div>
       </div>
     </section>
   )

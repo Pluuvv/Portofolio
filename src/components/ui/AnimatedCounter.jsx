@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useInView } from "react-intersection-observer";
+import { useExportPdf } from "../../context/ExportContext";
 
 export default function AnimatedCounter({
   value,
@@ -8,6 +9,7 @@ export default function AnimatedCounter({
 }) {
   const [count, setCount] = useState(0);
   const { ref, inView } = useInView({ threshold: 0.5, triggerOnce: true });
+  const { forceRender } = useExportPdf();
   const frameRef = useRef(null);
   const endValue = parseFloat(value);
   const decimalPlaces = Number.isInteger(endValue)
@@ -15,13 +17,15 @@ export default function AnimatedCounter({
     : (String(value).split(".")[1]?.length ?? 0);
 
   useEffect(() => {
-    if (!inView) return;
+    // During print/PDF preparation the final figure is shown immediately,
+    // even if the counter had not scrolled into view yet.
+    if (!inView && !forceRender) return;
 
     const prefersReducedMotion =
       typeof window !== "undefined" &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    if (prefersReducedMotion) {
+    if (prefersReducedMotion || forceRender) {
       setCount(endValue);
       return;
     }
@@ -44,7 +48,7 @@ export default function AnimatedCounter({
 
     frameRef.current = requestAnimationFrame(animate);
     return () => cancelAnimationFrame(frameRef.current);
-  }, [inView, endValue, duration]);
+  }, [inView, forceRender, endValue, duration]);
 
   const formattedValue = Number.isInteger(parseFloat(value))
     ? Math.round(count)

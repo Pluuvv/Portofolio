@@ -1,7 +1,8 @@
 import { useState, useRef } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
-import { useInView } from 'react-intersection-observer'
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion'
 import SkillChip from '../ui/SkillChip'
+import Reveal from '../ui/Reveal'
+import { handleSpotlight } from '../../lib/spotlight'
 import { skillCategories } from '../../data/skills'
 
 const legendStyles = {
@@ -24,7 +25,7 @@ const legendStyles = {
 
 export default function Skills() {
   const [activeCategory, setActiveCategory] = useState('data')
-  const { ref, inView } = useInView({ threshold: 0.1, triggerOnce: true })
+  const reduce = useReducedMotion()
   const tabRefs = useRef([])
   const current = skillCategories.find(c => c.id === activeCategory) ?? skillCategories[0]
 
@@ -45,24 +46,18 @@ export default function Skills() {
     <section id="skills" className="section-padding relative" aria-label="Skills section">
       <div className="max-w-7xl mx-auto px-6">
         {/* Compact header: the sidebar plus panel below carries the hierarchy */}
-        <motion.div
-          ref={ref}
-          initial={{ opacity: 0, y: 24 }}
-          animate={inView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.6 }}
-          className="flex flex-col gap-3 mb-10"
-        >
+        <Reveal className="flex flex-col gap-3 mb-10">
           <span className="section-label">Expertise</span>
           <h2 className="section-title font-display">
             Skills &amp; <span className="text-accent">technologies</span>
           </h2>
-        </motion.div>
+        </Reveal>
 
-        <div className="grid lg:grid-cols-[260px_1fr] gap-8 items-start">
+        <div className="no-print grid lg:grid-cols-[260px_1fr] gap-8 items-start">
 
           {/* Category tabs: vertical sidebar on desktop, scrollable row on mobile */}
           <div
-            className="flex flex-row lg:flex-col gap-2 overflow-x-auto lg:overflow-visible pb-2 lg:pb-0"
+            className="lg:sticky lg:top-28 flex flex-row lg:flex-col gap-2 overflow-x-auto lg:overflow-visible pb-2 lg:pb-0"
             role="tablist"
             aria-label="Skill categories"
           >
@@ -81,9 +76,10 @@ export default function Skills() {
                   onClick={() => setActiveCategory(cat.id)}
                   onKeyDown={(e) => handleTabKeyDown(e, index)}
                   whileTap={{ scale: 0.98 }}
+                  style={isActive ? { borderColor: 'rgba(59,130,246,0.45)' } : undefined}
                   className={`relative flex items-center justify-between gap-4 px-5 py-4 min-h-[48px] rounded-xl text-left transition-colors duration-200 flex-shrink-0 border ${
                     isActive
-                      ? 'bg-[#3B82F6]/10 border-[#3B82F6]/40'
+                      ? 'glass-card'
                       : 'bg-white/[0.03] border-white/10 hover:border-white/20'
                   }`}
                 >
@@ -95,7 +91,11 @@ export default function Skills() {
                   </span>
 
                   {isActive && (
-                    <span className="w-1 h-5 rounded-full bg-[#3B82F6] flex-shrink-0" aria-hidden="true" />
+                    <motion.span
+                      layoutId="skillTabIndicator"
+                      className="w-1 h-5 rounded-full bg-[#3B82F6] flex-shrink-0"
+                      aria-hidden="true"
+                    />
                   )}
                 </motion.button>
               )
@@ -109,11 +109,12 @@ export default function Skills() {
               id="skills-panel"
               role="tabpanel"
               aria-labelledby={`skills-tab-${activeCategory}`}
-              initial={{ opacity: 0, x: 12 }}
+              initial={reduce ? { opacity: 1 } : { opacity: 0, x: 14 }}
               animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -12 }}
-              transition={{ duration: 0.25 }}
-              className="surface border border-white/10 rounded-2xl p-8"
+              exit={reduce ? { opacity: 1 } : { opacity: 0, x: -14 }}
+              transition={{ duration: reduce ? 0 : 0.25 }}
+              onPointerMove={handleSpotlight}
+              className="glass-card card-spot rounded-2xl p-8"
             >
               {/* Panel header: typography only, no icon box */}
               <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1 mb-8 pb-5 border-b border-white/10">
@@ -155,6 +156,20 @@ export default function Skills() {
               </div>
             </motion.div>
           </AnimatePresence>
+        </div>
+
+        {/* Print/PDF view lists every category instead of only the active tab */}
+        <div className="print-only">
+          {skillCategories.map((cat) => (
+            <div key={cat.id} className="print-skill-group">
+              <h4 className="text-sm font-semibold text-[#F3F4F6]">{cat.label}</h4>
+              <p className="text-sm text-[#A1A1AA] leading-relaxed">
+                {cat.skills
+                  .map((skill) => (skill.level ? `${skill.name} (${skill.level})` : skill.name))
+                  .join(' · ')}
+              </p>
+            </div>
+          ))}
         </div>
       </div>
     </section>

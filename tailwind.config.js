@@ -14,8 +14,16 @@ export default {
         'border-light': 'rgba(255,255,255,0.20)',
         accent: {
           blue: '#3B82F6',
+          'blue-mid': '#2563EB',
+          'blue-deep': '#1D4ED8',
           'blue-glow': '#60A5FA',
+          'blue-soft': '#93C5FD',
+          'blue-pale': '#BFDBFE',
           'blue-dim': 'rgba(59,130,246,0.12)',
+        },
+        glass: {
+          DEFAULT: 'rgba(10,15,30,0.60)',
+          border: 'rgba(191,219,254,0.20)',
         },
       },
       fontFamily: {

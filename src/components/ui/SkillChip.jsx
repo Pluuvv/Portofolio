@@ -1,4 +1,4 @@
-import { motion } from 'framer-motion'
+import { motion, useReducedMotion } from 'framer-motion'
 
 const levelStyles = {
   Advanced: {
@@ -19,16 +19,17 @@ const levelStyles = {
 }
 
 export default function SkillChip({ name, level, index = 0 }) {
+  const reduce = useReducedMotion()
   const styles = levelStyles[level] || levelStyles.Intermediate
 
   return (
     <motion.div
-      initial={{ opacity: 0, scale: 0.85 }}
+      initial={reduce ? false : { opacity: 0, scale: 0.85 }}
       whileInView={{ opacity: 1, scale: 1 }}
       viewport={{ once: true }}
-      transition={{ duration: 0.3, delay: index * 0.04 }}
-      whileHover={{ scale: 1.03, y: -2 }}
-      className="inline-flex items-center gap-2 px-3 py-2 rounded-xl text-sm font-medium cursor-default bg-[#181818] border border-white/10"
+      transition={{ duration: reduce ? 0 : 0.3, delay: reduce ? 0 : index * 0.04 }}
+      whileHover={reduce ? undefined : { scale: 1.03, y: -2 }}
+      className="inline-flex items-center gap-2 px-3 py-2 rounded-xl text-sm font-medium cursor-default bg-white/[0.06] border border-white/10"
     >
       <span className="text-[#F3F4F6]">{name}</span>
       {level && (

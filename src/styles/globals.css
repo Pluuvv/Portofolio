@@ -22,6 +22,18 @@
   --text-dim: #9CA3AF;
   --accent: #3B82F6;
   --accent-text: #60A5FA;
+  --accent-mid: #2563EB;
+  --accent-deep: #1D4ED8;
+
+  /* Glass material (shared recipe, see DESIGN.md R-10 override) */
+  --glass-bg: rgba(10, 15, 30, 0.60);
+  --glass-border: rgba(191, 219, 254, 0.20);
+  --glass-border-hover: rgba(147, 197, 253, 0.46);
+  --glass-blur: 18px;
+  --glass-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.05),
+    0 18px 48px -22px rgba(0, 0, 0, 0.70);
 }
 
 html {
@@ -108,8 +120,125 @@ textarea:disabled {
 .section-padding { padding: 88px 0; }
 
 /* ============================================
+   AMBIENT BACKGROUND STAGE (R-01, R-29, R-40)
+   Three soft cobalt gradient fields, no blur filters, transform-only drift
+   ============================================ */
+.ambient-layer {
+  background: var(--bg);
+}
+
+.ambient-field {
+  position: absolute;
+  border-radius: 9999px;
+  will-change: transform;
+}
+
+.ambient-field--hero {
+  top: -36vmax;
+  right: -14vmax;
+  width: 84vmax;
+  height: 84vmax;
+  background: radial-gradient(
+    closest-side,
+    rgba(37, 99, 235, 0.50),
+    rgba(29, 78, 216, 0.20) 45%,
+    transparent 72%
+  );
+}
+
+.ambient-field--mid {
+  top: 22%;
+  left: -24vmax;
+  width: 68vmax;
+  height: 68vmax;
+  background: radial-gradient(
+    closest-side,
+    rgba(29, 78, 216, 0.40),
+    rgba(29, 78, 216, 0.14) 46%,
+    transparent 72%
+  );
+}
+
+.ambient-field--beam {
+  top: 42%;
+  right: -18vmax;
+  width: 62vmax;
+  height: 62vmax;
+  background: radial-gradient(
+    closest-side,
+    rgba(37, 99, 235, 0.36),
+    rgba(96, 165, 250, 0.10) 44%,
+    transparent 70%
+  );
+}
+
+.ambient-field--low {
+  bottom: -36vmax;
+  right: -14vmax;
+  width: 78vmax;
+  height: 78vmax;
+  background: radial-gradient(
+    closest-side,
+    rgba(59, 130, 246, 0.42),
+    rgba(59, 130, 246, 0.14) 46%,
+    transparent 72%
+  );
+}
+
+/* Vivid cobalt light behind the hero portrait and interactive glass card.
+   This is the single strong glow on the page (see DESIGN.md). */
+.hero-halo {
+  position: absolute;
+  inset: -12% -14%;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      42% 42% at 60% 36%,
+      rgba(147, 197, 253, 0.50) 0%,
+      rgba(59, 130, 246, 0.38) 30%,
+      rgba(37, 99, 235, 0.22) 54%,
+      transparent 74%
+    ),
+    radial-gradient(
+      62% 62% at 55% 50%,
+      rgba(37, 99, 235, 0.40) 0%,
+      transparent 70%
+    );
+}
+
+/* Glowing arc peeking out below the interactive card (static, pure CSS) */
+.hero-arc {
+  position: absolute;
+  left: -9%;
+  right: -9%;
+  bottom: -30%;
+  aspect-ratio: 1 / 1;
+  z-index: 0;
+  pointer-events: none;
+  border-radius: 9999px;
+  border: 3px solid rgba(191, 219, 254, 0.50);
+  box-shadow:
+    0 0 38px 6px rgba(59, 130, 246, 0.55),
+    inset 0 0 48px rgba(59, 130, 246, 0.42);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 46%, #000 72%);
+  mask-image: linear-gradient(to bottom, transparent 46%, #000 72%);
+}
+
+.scroll-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  z-index: 70;
+  pointer-events: none;
+  transform-origin: 0 50%;
+  background: linear-gradient(90deg, var(--accent) 0%, var(--accent-text) 100%);
+}
+
+/* ============================================
    SURFACE SYSTEM
-   Clean, solid matte cards; frosted blur reserved for floating navbar
    ============================================ */
 .surface {
   background: var(--surface-1);
@@ -135,11 +264,142 @@ textarea:disabled {
 }
 
 .nav-pill {
-  background: rgba(12, 12, 12, 0.90);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(11, 16, 30, 0.72);
+  backdrop-filter: blur(18px) saturate(170%);
+  -webkit-backdrop-filter: blur(18px) saturate(170%);
+  border: 1px solid rgba(191, 219, 254, 0.18);
   border-radius: 16px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    0 14px 36px -14px rgba(0, 0, 0, 0.7);
+}
+
+/* Glass material: one shared recipe for every glass card.
+   Owner-directed R-10 override (2026-12-22), recorded in DESIGN.md.
+   Layered white sheen + dark tint so the cobalt light behind shows through
+   as frosted glass while text keeps AA contrast. */
+.glass-card {
+  position: relative;
+  isolation: isolate;
+  background:
+    linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.16) 0%,
+      rgba(255, 255, 255, 0.05) 28%,
+      rgba(255, 255, 255, 0.015) 55%,
+      rgba(255, 255, 255, 0.07) 100%
+    ),
+    linear-gradient(180deg, rgba(10, 15, 30, 0.62) 0%, rgba(7, 10, 20, 0.58) 100%);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(170%);
+  backdrop-filter: blur(var(--glass-blur)) saturate(170%);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass-card {
+    background: #0d1322;
+  }
+}
+
+/* Secondary copy on glass is lifted one step so it stays >= 4.5:1 over
+   bright cobalt light seen through the frosted panel. */
+.glass-card [class*="text-[#A1A1AA]"] { color: #D4D7DE; }
+.glass-card [class*="text-[#9CA3AF]"] { color: #B8BCC6; }
+.glass-card [class*="text-[#60A5FA]"] { color: #93C5FD; }
+.glass-card .section-label { color: #93C5FD; }
+
+/* Interactive hero focus card: the showcase piece of the glass system. */
+.hero-focus-card {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 1rem;
+  padding: 1.35rem 1.35rem 1.15rem;
+  background:
+    linear-gradient(
+      140deg,
+      rgba(255, 255, 255, 0.22) 0%,
+      rgba(255, 255, 255, 0.06) 26%,
+      rgba(255, 255, 255, 0.02) 52%,
+      rgba(147, 197, 253, 0.10) 100%
+    ),
+    linear-gradient(180deg, rgba(13, 20, 40, 0.50) 0%, rgba(8, 12, 26, 0.46) 100%);
+  -webkit-backdrop-filter: blur(20px) saturate(185%);
+  backdrop-filter: blur(20px) saturate(185%);
+  border: 1px solid rgba(191, 219, 254, 0.34);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.38),
+    inset 0 -1px 0 rgba(147, 197, 253, 0.14),
+    0 26px 70px -24px rgba(2, 6, 23, 0.85),
+    0 0 44px -8px rgba(59, 130, 246, 0.45);
+  transform: perspective(1100px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+  transition:
+    transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.25s ease,
+    box-shadow 0.25s ease;
+  will-change: transform;
+}
+
+.hero-focus-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(
+    120deg,
+    rgba(255, 255, 255, 0.20) 0%,
+    transparent 24%,
+    transparent 78%,
+    rgba(147, 197, 253, 0.14) 100%
+  );
+  -webkit-mask-image: linear-gradient(#000, transparent 40%);
+  mask-image: linear-gradient(#000, transparent 40%);
+  opacity: 0.55;
+  z-index: 0;
+}
+
+.hero-focus-glare {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 0;
+  background: radial-gradient(
+    280px circle at var(--glare-x, 30%) var(--glare-y, 0%),
+    rgba(255, 255, 255, 0.22),
+    transparent 60%
+  );
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .hero-focus-card:hover .hero-focus-glare { opacity: 1; }
+  .hero-focus-card:hover { border-color: rgba(191, 219, 254, 0.52); }
+}
+
+/* Pointer-tracked highlight on glass cards, fine pointers only */
+@media (hover: hover) and (pointer: fine) {
+  .card-spot::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    background: radial-gradient(
+      380px circle at var(--spot-x, 50%) var(--spot-y, 0%),
+      rgba(147, 197, 253, 0.20),
+      transparent 62%
+    );
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+  .card-spot:hover::before { opacity: 1; }
+  .card-spot:hover { border-color: var(--glass-border-hover); }
 }
 
 .divider {
@@ -168,6 +428,44 @@ textarea:disabled {
   color: var(--text-primary);
 }
 
+/* ============================================
+   EXPERIENCE TIMELINE
+   ============================================ */
+.experience-dot {
+  display: block;
+  width: 12px;
+  height: 12px;
+  border-radius: 9999px;
+  flex-shrink: 0;
+  position: relative;
+  z-index: 10;
+  background: rgba(59, 130, 246, 0.28);
+  border: 2px solid rgba(147, 197, 253, 0.55);
+  transition: background-color 0.25s ease, box-shadow 0.25s ease;
+}
+.experience-dot--current {
+  background: #60A5FA;
+  border-color: rgba(191, 219, 254, 0.90);
+  box-shadow:
+    0 0 0 4px rgba(59, 130, 246, 0.20),
+    0 0 20px 2px rgba(59, 130, 246, 0.70);
+}
+.experience-card--lead {
+  border-color: rgba(147, 197, 253, 0.30);
+  box-shadow:
+    inset 3px 0 0 rgba(96, 165, 250, 0.65),
+    var(--glass-shadow);
+}
+.experience-card .chip {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(191, 219, 254, 0.16);
+  color: #D4D7DE;
+}
+.experience-card .chip:hover {
+  border-color: rgba(147, 197, 253, 0.45);
+  color: #F3F4F6;
+}
+
 .card-base {
   background: var(--surface-1);
   border: 1px solid var(--border);
@@ -179,8 +477,13 @@ textarea:disabled {
   background: var(--surface-2);
 }
 
+/* Print-only blocks are hidden on screen */
+.print-only {
+  display: none;
+}
+
 /* ============================================
-   ANIMATIONS: minimal, purposeful
+   ANIMATIONS: purposeful, reduced-motion aware
    ============================================ */
 @keyframes shimmer {
   0%   { background-position: -200% center; }
@@ -196,6 +499,11 @@ textarea:disabled {
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .animate-shimmer { animation: none; }
+  .card-spot::before { display: none; }
+  .card-spot:hover { border-color: var(--glass-border); }
+  .hero-focus-card { transform: none !important; transition: none; will-change: auto; }
+  .hero-focus-glare { display: none; }
+  .experience-dot { transition: none; }
 }
 
 /* ============================================
@@ -203,4 +511,303 @@ textarea:disabled {
    ============================================ */
 @media (max-width: 768px) {
   .section-padding { padding: 60px 0; }
+}
+
+@media (max-width: 640px) {
+  :root { --glass-blur: 14px; }
+  .hero-focus-card {
+    -webkit-backdrop-filter: blur(14px) saturate(170%);
+    backdrop-filter: blur(14px) saturate(170%);
+  }
+}
+
+/* ============================================
+   PRINT / EXPORT TO PDF (white paper, legible text)
+   Triggered by the Export to PDF action (window.print after all lazy
+   sections mount) or the browser's Ctrl+P. See DESIGN.md.
+   ============================================ */
+@media print {
+  @page {
+    size: A4;
+    margin: 14mm 13mm 15mm;
+  }
+
+  html, body {
+    background: #ffffff !important;
+    color: #111827 !important;
+    font-size: 10pt !important;
+    line-height: 1.45 !important;
+    overflow: visible !important;
+  }
+
+  .app-root {
+    background: #ffffff !important;
+    min-height: 0 !important;
+  }
+
+  main {
+    position: static !important;
+  }
+
+  /* Hide interactive chrome and animated/fixed layers */
+  .no-print,
+  header,
+  .ambient-layer,
+  .scroll-progress,
+  [role="dialog"] {
+    display: none !important;
+  }
+
+  /* Flatten colour, backgrounds, blur, shadows and motion state */
+  *, *::before, *::after {
+    color: #111827 !important;
+    background: transparent !important;
+    border-color: #D1D5DB !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    animation: none !important;
+    transition: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+  }
+
+  .print-only { display: block !important; }
+
+  /* Typographic hierarchy and accent on white paper */
+  h1, h2, h3, h4 { color: #0B1220 !important; }
+  [class*="text-[#F3F4F6]"],
+  [class*="text-white"] { color: #111827 !important; }
+  [class*="text-[#D1D5DB]"] { color: #1F2937 !important; }
+  [class*="text-[#A1A1AA]"] { color: #374151 !important; }
+  [class*="text-[#9CA3AF]"] { color: #4B5563 !important; }
+  [class*="text-[#60A5FA]"],
+  .section-label,
+  .text-accent { color: #1D4ED8 !important; }
+
+  .section-padding { padding: 5mm 0 !important; }
+
+  .section-title {
+    font-size: 17pt !important;
+    line-height: 1.15 !important;
+    letter-spacing: -0.02em !important;
+  }
+
+  .section-label {
+    font-size: 8pt !important;
+    letter-spacing: 0.06em !important;
+  }
+
+  h1, h2, h3, h4, .section-label, .print-skill-group h4 {
+    break-after: avoid;
+  }
+
+  /* Cards become clean paper blocks */
+  .glass-card,
+  .surface,
+  .surface-2,
+  .card-base,
+  .surface-interactive,
+  .chip {
+    background: #ffffff !important;
+    border: 1px solid #D1D5DB !important;
+  }
+
+  .glass-card,
+  .surface,
+  .surface-2,
+  .card-base,
+  .project-card,
+  .resume-highlight,
+  .print-skill-group {
+    break-inside: avoid;
+  }
+
+  .glass-card::before { display: none !important; }
+
+  [class*="sticky"] { position: static !important; }
+
+  /* Print-only document header */
+  .print-header {
+    border-bottom: 1.5pt solid #111827 !important;
+    padding-bottom: 3mm !important;
+    margin-bottom: 5mm !important;
+  }
+  .print-header-row {
+    display: flex !important;
+    align-items: center;
+    gap: 4mm;
+  }
+  .print-logo {
+    height: 13mm !important;
+    width: auto !important;
+    flex-shrink: 0;
+  }
+  .print-name {
+    font-family: 'Satoshi', 'DM Sans', sans-serif !important;
+    font-size: 16pt !important;
+    font-weight: 800 !important;
+    letter-spacing: -0.02em !important;
+    line-height: 1.2 !important;
+  }
+  .print-tagline {
+    font-size: 10pt !important;
+    font-weight: 600 !important;
+    color: #1F2937 !important;
+    margin-top: 1mm !important;
+  }
+  .print-contact {
+    font-size: 8.5pt !important;
+    color: #374151 !important;
+    margin-top: 1.5mm !important;
+  }
+
+  /* Hero */
+  .hero-section {
+    padding: 0 0 4mm !important;
+  }
+  .hero-grid {
+    display: grid !important;
+    grid-template-columns: 1.25fr 0.75fr !important;
+    gap: 7mm !important;
+    align-items: start !important;
+  }
+  .hero-copy h1 {
+    font-size: 22pt !important;
+    line-height: 1.08 !important;
+  }
+  .hero-copy h1 span {
+    font-size: 12.5pt !important;
+  }
+  .hero-visual {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: flex-end !important;
+    justify-content: flex-start !important;
+  }
+  .hero-halo,
+  .hero-arc { display: none !important; }
+  .hero-portrait {
+    width: 44mm !important;
+    max-width: 44mm !important;
+    margin-right: 0 !important;
+    border: 1px solid #D1D5DB !important;
+  }
+  .hero-meta {
+    display: grid !important;
+    grid-template-columns: repeat(4, 1fr) !important;
+    gap: 4mm !important;
+    margin-top: 5mm !important;
+    padding: 3mm 4mm !important;
+    border: 1px solid #D1D5DB !important;
+  }
+
+  /* Stats */
+  .stats-section {
+    margin-top: 0 !important;
+    padding-bottom: 0 !important;
+  }
+  .stats-grid {
+    grid-template-columns: repeat(4, 1fr) !important;
+  }
+  .stats-grid > * {
+    border: none !important;
+    border-left: 1px solid #D1D5DB !important;
+    padding: 2mm 3mm !important;
+  }
+  .stats-grid > *:first-child {
+    border-left: none !important;
+  }
+
+  /* About */
+  .about-grid {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+    gap: 7mm !important;
+    align-items: start !important;
+  }
+
+  /* Experience */
+  .experience-layout { display: block !important; }
+  .timeline-line { display: none !important; }
+  .experience-dot {
+    background: #1D4ED8 !important;
+    border: none !important;
+  }
+  .experience-item { gap: 4mm !important; }
+  .experience-card {
+    padding: 3.5mm 4mm !important;
+    margin-bottom: 3mm !important;
+  }
+
+  /* Projects */
+  .projects-grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 5mm !important;
+    align-items: start !important;
+  }
+  .project-card,
+  .project-featured {
+    grid-column: auto !important;
+    display: flex !important;
+    flex-direction: column !important;
+  }
+  .project-media {
+    height: 42mm !important;
+    min-height: 0 !important;
+    border-bottom: 1px solid #D1D5DB !important;
+  }
+  .project-body {
+    padding: 4mm !important;
+    gap: 2.5mm !important;
+  }
+
+  /* Resume */
+  .resume-grid {
+    display: block !important;
+  }
+  .resume-side {
+    margin-top: 5mm !important;
+  }
+  .resume-highlight {
+    padding: 3mm 4mm !important;
+  }
+
+  /* Skills / Gallery / Contact print summaries */
+  .print-skill-group {
+    margin-bottom: 3mm !important;
+  }
+  .print-skill-group h4 {
+    font-weight: 700 !important;
+    margin-bottom: 0.5mm !important;
+  }
+  .gallery-print p {
+    margin-bottom: 1.5mm !important;
+  }
+  .contact-grid {
+    display: block !important;
+  }
+  .contact-print {
+    margin-top: 4mm !important;
+  }
+  .contact-print p {
+    margin-bottom: 1mm !important;
+  }
+
+  /* Footer */
+  .footer-root {
+    border-top: 1px solid #D1D5DB !important;
+    margin-top: 4mm !important;
+  }
+  .footer-inner {
+    padding-top: 3mm !important;
+    padding-bottom: 0 !important;
+  }
+  .footer-bottom {
+    margin-top: 2mm !important;
+    padding-top: 2mm !important;
+  }
 }

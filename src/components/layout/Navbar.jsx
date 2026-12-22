@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion'
 import { Menu, X } from 'lucide-react'
+import { scrollToSection } from '../../lib/scrollToSection'
 
 const navLinks = [
   { label: 'Home',       href: '#home' },
@@ -17,11 +18,12 @@ export default function Navbar() {
   const [scrolled, setScrolled] = useState(false)
   const [mobileOpen, setMobileOpen] = useState(false)
   const [activeSection, setActiveSection] = useState('home')
+  const reduce = useReducedMotion()
   const toggleBtnRef = useRef(null)
 
   useEffect(() => {
     const handleScroll = () => {
-      setScrolled(window.scrollY > 50)
+      setScrolled(window.scrollY > 20)
 
       const sections = [...navLinks].reverse().map(l => l.href.replace('#', ''))
       for (const section of sections) {
@@ -50,24 +52,21 @@ export default function Navbar() {
 
   const handleNavClick = (href) => {
     setMobileOpen(false)
-    const id = href.replace('#', '')
-    const el = document.getElementById(id)
-    if (!el) return
-    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    el.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth' })
+    scrollToSection(href.replace('#', ''))
   }
 
   return (
     <>
       <header className="fixed top-0 left-0 right-0 z-50">
-        <nav aria-label="Primary navigation" className={`mx-auto transition-all duration-300 ${scrolled ? 'mt-3' : 'mt-0'}`}>
+        <nav aria-label="Primary navigation" className={`mx-auto transition-all duration-500 ease-out ${scrolled ? 'mt-4' : 'mt-0'}`}>
           <div
             className={`
-              flex items-center justify-between px-6 py-3.5
-              transition-all duration-300
+              flex items-center justify-between px-6
+              transition-all duration-500 ease-out
+              pt-4 pb-3 mx-4 md:mx-auto rounded-2xl
               ${scrolled
-                ? 'mx-4 md:mx-auto md:max-w-5xl nav-pill shadow-[0_4px_24px_rgba(0,0,0,0.5)]'
-                : 'max-w-7xl mx-auto bg-[#080808]/85 border-b border-white/06'
+                ? 'md:max-w-5xl nav-pill shadow-[0_4px_24px_rgba(0,0,0,0.5)]'
+                : 'max-w-7xl bg-transparent backdrop-blur-0 shadow-none border border-transparent'
               }
             `}
           >
@@ -75,11 +74,16 @@ export default function Navbar() {
             <a
               href="#home"
               onClick={(e) => { e.preventDefault(); handleNavClick('#home') }}
-              className="flex items-center justify-center sm:justify-start gap-3 min-h-[44px] min-w-[44px] flex-shrink-0 group"
+              aria-label="Yanuar Arifin, home"
+              className="flex items-center justify-center sm:justify-start gap-2.5 sm:gap-3 min-h-[40px] min-w-[40px] flex-shrink-0 group"
             >
-              <div className="w-8 h-8 rounded-lg bg-[#F3F4F6] flex items-center justify-center">
-                <span className="text-base font-bold text-[#080808] font-display leading-none">Y</span>
-              </div>
+              <img
+                src={`${import.meta.env.BASE_URL}assets/logo-light.png`}
+                alt=""
+                width={133}
+                height={160}
+                className="h-8 w-auto flex-shrink-0 transition-opacity group-hover:opacity-85"
+              />
               <span className="font-display font-bold text-base text-[#F3F4F6] tracking-tight hidden sm:block group-hover:text-white transition-colors">
                 Yanuar Arifin
               </span>
@@ -113,8 +117,8 @@ export default function Navbar() {
               })}
             </div>
 
-            {/* Direct Email Action */}
-            <div className="hidden lg:flex items-center">
+            {/* Direct actions */}
+            <div className="hidden lg:flex items-center gap-1.5">
               <a
                 href="mailto:yanuararifinilham2019@gmail.com"
                 className="inline-flex items-center min-h-[44px] px-4 rounded-lg text-sm font-semibold bg-[#F3F4F6] text-[#080808] hover:bg-white transition-colors duration-200"
@@ -144,10 +148,10 @@ export default function Navbar() {
         {mobileOpen && (
           <motion.div
             id="mobile-nav-menu"
-            initial={{ opacity: 0, y: -12 }}
+            initial={reduce ? { opacity: 1 } : { opacity: 0, y: -12 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -12 }}
-            transition={{ duration: 0.2 }}
+            exit={reduce ? { opacity: 1 } : { opacity: 0, y: -12 }}
+            transition={{ duration: reduce ? 0 : 0.2 }}
             className="fixed inset-x-4 top-20 z-40 rounded-xl surface-2 p-5 lg:hidden shadow-[0_16px_40px_rgba(0,0,0,0.65)]"
           >
             <div className="flex flex-col gap-1">
@@ -165,7 +169,7 @@ export default function Navbar() {
                   {link.label}
                 </a>
               ))}
-              <div className="mt-3 pt-3 border-t border-white/10">
+              <div className="mt-3 pt-3 border-t border-white/10 flex flex-col gap-3">
                 <a
                   href="mailto:yanuararifinilham2019@gmail.com"
                   className="w-full py-3 rounded-lg text-sm font-semibold bg-[#F3F4F6] text-[#080808] hover:bg-white transition-colors flex items-center justify-center min-h-[44px]"

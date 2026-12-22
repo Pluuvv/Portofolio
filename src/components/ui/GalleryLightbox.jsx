@@ -1,8 +1,9 @@
 import { useEffect, useRef, useCallback } from 'react'
-import { motion } from 'framer-motion'
+import { motion, useReducedMotion } from 'framer-motion'
 import { X, ChevronLeft, ChevronRight } from 'lucide-react'
 
 export default function GalleryLightbox({ images, currentIndex, onClose, onPrev, onNext }) {
+  const reduce = useReducedMotion()
   const current = images[currentIndex]
   const dialogRef = useRef(null)
   const closeRef = useRef(null)
@@ -80,9 +81,9 @@ export default function GalleryLightbox({ images, currentIndex, onClose, onPrev,
       aria-modal="true"
       aria-label={`Photograph ${currentIndex + 1} of ${images.length}`}
       tabIndex={-1}
-      initial={{ opacity: 0 }}
+      initial={reduce ? { opacity: 1 } : { opacity: 0 }}
       animate={{ opacity: 1 }}
-      transition={{ duration: 0.2 }}
+      transition={{ duration: reduce ? 0 : 0.2 }}
       className="fixed inset-0 z-[100] flex items-center justify-center"
       style={{ background: 'rgba(5,5,5,0.97)' }}
       onClick={onClose}
@@ -130,9 +131,9 @@ export default function GalleryLightbox({ images, currentIndex, onClose, onPrev,
       {/* Image */}
       <motion.div
         key={currentIndex}
-        initial={{ scale: 0.97, opacity: 0 }}
+        initial={reduce ? { opacity: 1 } : { scale: 0.97, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
-        transition={{ duration: 0.2, ease: 'easeOut' }}
+        transition={{ duration: reduce ? 0 : 0.2, ease: 'easeOut' }}
         onClick={(e) => e.stopPropagation()}
         className="max-w-5xl max-h-[85vh] mx-auto px-16 sm:px-20"
       >

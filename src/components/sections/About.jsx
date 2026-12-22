@@ -1,3 +1,6 @@
+import Reveal from '../ui/Reveal'
+import { handleSpotlight } from '../../lib/spotlight'
+
 const disciplines = [
   { label: 'Data Science & BI', desc: 'Python, SQL, Tableau Public, Power BI, Looker Studio, ML Forecasting' },
   { label: 'Data Engineering',  desc: 'PostgreSQL, Pentaho PDI, Prefect 3, Star Schema ETL, Data Quality' },
@@ -15,18 +18,18 @@ export default function About() {
   return (
     <section id="about" className="section-padding relative" aria-label="About section">
       <div className="max-w-7xl mx-auto px-6">
-        <div className="grid lg:grid-cols-[1.1fr_0.9fr] gap-16 items-start">
+        <div className="about-grid grid lg:grid-cols-[1.1fr_0.9fr] gap-16 items-start">
 
           {/* Left: Bio */}
           <div className="flex flex-col gap-8">
-            <div className="flex flex-col gap-3">
+            <Reveal className="flex flex-col gap-3">
               <span className="section-label">About</span>
               <h2 className="section-title font-display">
                 From raw data to <span className="text-accent">working systems</span>
               </h2>
-            </div>
+            </Reveal>
 
-            <div className="flex flex-col gap-5 text-[#A1A1AA] text-base sm:text-lg leading-relaxed">
+            <Reveal delay={0.08} className="flex flex-col gap-5 text-[#A1A1AA] text-base sm:text-lg leading-relaxed">
               <p>
                 I am <span className="text-[#F3F4F6] font-semibold">Yanuar Arifin Ilham</span>, an Information Systems
                 student at <span className="text-[#F3F4F6]">UPN Veteran Jakarta</span> (GPA 3.86) building
@@ -43,10 +46,10 @@ export default function About() {
                 serve as Vice Chairperson of <span className="text-[#F3F4F6]">BEM FIK UPNVJ</span>, coordinating
                 operations across 7 departments for 1,940+ computer science students.
               </p>
-            </div>
+            </Reveal>
 
             {/* Identity tags */}
-            <div className="flex flex-wrap gap-2">
+            <Reveal delay={0.12} className="flex flex-wrap gap-2">
               {[
                 'Jakarta, Indonesia',
                 '3rd Year (GPA 3.86)',
@@ -58,28 +61,37 @@ export default function About() {
                   {tag}
                 </span>
               ))}
-            </div>
+            </Reveal>
 
-            <blockquote className="pl-4 border-l-2 border-[#3B82F6] text-[#A1A1AA] text-base leading-relaxed italic">
+            <Reveal
+              as="blockquote"
+              delay={0.16}
+              className="pl-4 border-l-2 border-[#3B82F6] text-[#A1A1AA] text-base leading-relaxed italic"
+            >
               "Translating complex operational requirements into verifiable, data-driven digital solutions."
-            </blockquote>
+            </Reveal>
           </div>
 
-          {/* Right: Typographic discipline list + working approach (no nested card stacks) */}
+          {/* Right: glass discipline panel + working approach */}
           <div className="flex flex-col gap-10">
-            <div>
+            <Reveal delay={0.1}>
               <span className="section-label block mb-4">Disciplines</span>
-              <div className="divide-y divide-white/10 border-y border-white/10">
-                {disciplines.map((disc) => (
-                  <div key={disc.label} className="py-4 flex flex-col gap-1">
-                    <h3 className="font-semibold text-base text-[#F3F4F6]">{disc.label}</h3>
-                    <p className="text-sm text-[#A1A1AA] leading-relaxed">{disc.desc}</p>
-                  </div>
-                ))}
+              <div
+                className="glass-card card-spot rounded-2xl p-6 sm:p-8"
+                onPointerMove={handleSpotlight}
+              >
+                <div className="divide-y divide-white/10">
+                  {disciplines.map((disc) => (
+                    <div key={disc.label} className="py-4 first:pt-0 last:pb-0 flex flex-col gap-1">
+                      <h3 className="font-semibold text-base text-[#F3F4F6]">{disc.label}</h3>
+                      <p className="text-sm text-[#A1A1AA] leading-relaxed">{disc.desc}</p>
+                    </div>
+                  ))}
+                </div>
               </div>
-            </div>
+            </Reveal>
 
-            <div>
+            <Reveal delay={0.16}>
               <span className="section-label block mb-4">Working Approach</span>
               <div className="flex flex-col gap-4">
                 {approaches.map(({ title, body }) => (
@@ -89,7 +101,7 @@ export default function About() {
                   </div>
                 ))}
               </div>
-            </div>
+            </Reveal>
           </div>
 
         </div>

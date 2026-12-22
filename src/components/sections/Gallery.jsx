@@ -1,8 +1,9 @@
 import { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { useInView } from "react-intersection-observer";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { Play, ZoomIn } from "lucide-react";
 import GalleryLightbox from "../ui/GalleryLightbox";
+import Reveal from "../ui/Reveal";
+import { handleSpotlight } from "../../lib/spotlight";
 import {
   galleryCategories,
   photoGallery,
@@ -15,22 +16,20 @@ import {
 // PHOTO ITEM
 // ============================================================
 function PhotoItem({ item, index, onClick }) {
+  const reduce = useReducedMotion();
   const [loaded, setLoaded] = useState(false);
   const [error, setError] = useState(false);
 
   return (
     <motion.button
       type="button"
-      initial={{ opacity: 0, scale: 0.96 }}
-      animate={{ opacity: 1, scale: 1 }}
-      transition={{ duration: 0.25, delay: Math.min(index * 0.02, 0.4) }}
-      whileHover={{ scale: 1.02 }}
+      initial={reduce ? false : { opacity: 0, y: 12, scale: 0.97 }}
+      whileInView={{ opacity: 1, y: 0, scale: 1 }}
+      viewport={{ once: true, amount: 0.05 }}
+      transition={{ duration: reduce ? 0 : 0.35, delay: reduce ? 0 : Math.min(index * 0.015, 0.25) }}
+      whileHover={reduce ? undefined : { scale: 1.03 }}
       onClick={() => onClick(index)}
-      className="group relative w-full rounded-xl overflow-hidden aspect-square"
-      style={{
-        background: "rgba(255,255,255,0.03)",
-        border: "1px solid rgba(255,255,255,0.10)",
-      }}
+      className="group relative w-full rounded-xl overflow-hidden aspect-square bg-white/[0.04] border border-white/10"
       aria-label={`Open ${item.alt} in lightbox`}
     >
       {!error ? (
@@ -74,6 +73,7 @@ function PhotoItem({ item, index, onClick }) {
 // VIDEO ITEM
 // ============================================================
 function VideoItem({ item, index }) {
+  const reduce = useReducedMotion();
   const [thumbFailed, setThumbFailed] = useState(false);
   const youtubeUrl = item.youtubeId
     ? `https://www.youtube.com/watch?v=${item.youtubeId}`
@@ -81,17 +81,19 @@ function VideoItem({ item, index }) {
 
   return (
     <motion.article
-      initial={{ opacity: 0, y: 16 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.3, delay: Math.min(index * 0.05, 0.3) }}
-      className="group rounded-2xl overflow-hidden card-base flex flex-col"
+      initial={reduce ? false : { opacity: 0, y: 20 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.1 }}
+      transition={{ duration: reduce ? 0 : 0.4, delay: reduce ? 0 : Math.min(index * 0.05, 0.3), ease: [0.22, 1, 0.36, 1] }}
+      onPointerMove={handleSpotlight}
+      className="group glass-card card-spot rounded-2xl overflow-hidden flex flex-col"
     >
       {/* Thumbnail: fixed height reserves space before the image loads */}
       <div
         className="relative flex items-center justify-center overflow-hidden"
         style={{
           height: "180px",
-          background: "#111111",
+          background: "rgba(10, 12, 18, 0.72)",
           borderBottom: "1px solid rgba(255,255,255,0.10)",
         }}
       >
@@ -144,6 +146,7 @@ function VideoItem({ item, index }) {
 // A native link when it has a video, otherwise a plain card.
 // ============================================================
 function CreativeItem({ item, index }) {
+  const reduce = useReducedMotion();
   const [thumbFailed, setThumbFailed] = useState(false);
   const hasVideo = Boolean(item.youtubeId);
   const Wrapper = hasVideo ? motion.a : motion.div;
@@ -161,17 +164,19 @@ function CreativeItem({ item, index }) {
   return (
     <Wrapper
       {...linkProps}
-      initial={{ opacity: 0, y: 16 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.3, delay: Math.min(index * 0.05, 0.3) }}
-      className="group rounded-2xl overflow-hidden card-base flex flex-col"
+      initial={reduce ? false : { opacity: 0, y: 20 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.1 }}
+      transition={{ duration: reduce ? 0 : 0.4, delay: reduce ? 0 : Math.min(index * 0.05, 0.3), ease: [0.22, 1, 0.36, 1] }}
+      onPointerMove={handleSpotlight}
+      className="group glass-card card-spot rounded-2xl overflow-hidden flex flex-col"
     >
       {/* Preview area */}
       <div
         className="relative flex items-end p-4 overflow-hidden"
         style={{
           height: "140px",
-          background: "#111111",
+          background: "rgba(10, 12, 18, 0.72)",
           borderBottom: "1px solid rgba(255,255,255,0.10)",
         }}
       >
@@ -224,7 +229,7 @@ function CreativeItem({ item, index }) {
 export default function Gallery() {
   const [activeTab, setActiveTab] = useState("photography");
   const [lightboxIndex, setLightboxIndex] = useState(null);
-  const { ref, inView } = useInView({ threshold: 0.05, triggerOnce: true });
+  const reduce = useReducedMotion();
 
   const photos = photoGallery;
 
@@ -280,13 +285,7 @@ export default function Gallery() {
     >
       <div className="max-w-7xl mx-auto px-6">
         {/* Header row: title left, category tabs right */}
-        <motion.div
-          ref={ref}
-          initial={{ opacity: 0, y: 24 }}
-          animate={inView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.6 }}
-          className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6 mb-10"
-        >
+        <Reveal className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6 mb-10">
           <div className="flex flex-col gap-3">
             <span className="section-label">Creative work</span>
             <h2 className="section-title font-display">
@@ -294,7 +293,7 @@ export default function Gallery() {
             </h2>
           </div>
 
-          <div className="flex flex-wrap gap-2" role="group" aria-label="Gallery categories">
+          <div className="no-print flex flex-wrap gap-2" role="group" aria-label="Gallery categories">
             {galleryCategories.map((cat) => {
               const isActive = activeTab === cat.id;
               return (
@@ -304,31 +303,59 @@ export default function Gallery() {
                   onClick={() => setActiveTab(cat.id)}
                   whileTap={{ scale: 0.98 }}
                   aria-pressed={isActive}
-                  className={`inline-flex items-center min-h-[44px] px-5 rounded-xl text-sm font-semibold transition-colors duration-200 border ${
+                  className={`relative inline-flex items-center min-h-[44px] px-5 rounded-xl text-sm font-semibold transition-colors duration-200 border overflow-hidden ${
                     isActive
-                      ? "bg-[#F3F4F6] text-[#080808] border-[#F3F4F6]"
+                      ? "border-transparent text-[#080808]"
                       : "bg-white/5 text-[#D1D5DB] border-white/10 hover:text-white hover:border-white/25"
                   }`}
                 >
-                  {cat.label}
+                  {isActive && (
+                    <motion.span
+                      layoutId="galleryTabPill"
+                      className="absolute inset-0 rounded-xl bg-[#F3F4F6]"
+                      transition={{ type: "spring", stiffness: 380, damping: 32 }}
+                      aria-hidden="true"
+                    />
+                  )}
+                  <span className="relative z-10">{cat.label}</span>
                 </motion.button>
               );
             })}
           </div>
-        </motion.div>
+        </Reveal>
 
         {/* Content */}
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={activeTab}
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -12 }}
-            transition={{ duration: 0.25 }}
-          >
-            {renderContent()}
-          </motion.div>
-        </AnimatePresence>
+        <div className="no-print">
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={activeTab}
+              initial={reduce ? { opacity: 1 } : { opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={reduce ? { opacity: 1 } : { opacity: 0, y: -12 }}
+              transition={{ duration: reduce ? 0 : 0.25 }}
+            >
+              {renderContent()}
+            </motion.div>
+          </AnimatePresence>
+        </div>
+
+        {/* Print/PDF view: compact text summary instead of 34 photos */}
+        <div className="print-only">
+          <div className="gallery-print">
+            <p className="text-sm text-[#A1A1AA] leading-relaxed">
+              <strong className="text-[#F3F4F6]">Photography:</strong>{" "}
+              {photoGallery.length} photographs in the portfolio gallery.
+            </p>
+            <p className="text-sm text-[#A1A1AA] leading-relaxed">
+              <strong className="text-[#F3F4F6]">Videography:</strong>{" "}
+              {videoGallery.map((item) => item.title).join(" · ")}
+            </p>
+            <p className="text-sm text-[#A1A1AA] leading-relaxed">
+              <strong className="text-[#F3F4F6]">Motion &amp; 3D:</strong>{" "}
+              {motionGallery.map((item) => item.title).join(" · ")}
+            </p>
+          </div>
+        </div>
       </div>
 
       {/* Lightbox */}
