@@ -1,143 +1,196 @@
-import { useRef, useState } from 'react'
-import { motion, AnimatePresence, useReducedMotion, useScroll, useTransform } from 'framer-motion'
-import { Briefcase, Building2, CalendarDays, GraduationCap, Laptop } from 'lucide-react'
+import { useState, useEffect, useRef } from 'react'
+import { Briefcase, Building2, CalendarDays, ChevronDown, GraduationCap } from 'lucide-react'
 import Reveal from '../ui/Reveal'
 import { handleSpotlight } from '../../lib/spotlight'
 import { useExportPdf } from '../../context/ExportContext'
 import { experiences } from '../../data/experience'
 
-const typeMeta = {
-  organization: { label: 'Organization', Icon: Building2 },
-  academic: { label: 'Academic', Icon: GraduationCap },
-  freelance: { label: 'Freelance', Icon: Laptop },
-  work: { label: 'Work Experience', Icon: Briefcase },
-}
-
-const trackOrder = ['organization', 'work', 'academic', 'freelance']
-const trackFilters = [
-  { id: 'all', label: 'All roles', count: experiences.length },
-  ...trackOrder
-    .filter((type) => experiences.some((exp) => exp.type === type))
-    .map((type) => ({
-      id: type,
-      label: typeMeta[type].label,
-      count: experiences.filter((exp) => exp.type === type).length,
-    })),
+const PANELS = [
+  { id: 'organization', number: '01', title: 'Organization', Icon: Building2 },
+  { id: 'work', number: '02', title: 'Work Experience', Icon: Briefcase },
+  { id: 'academic', number: '03', title: 'Academic', Icon: GraduationCap },
 ]
 
-function ExperienceCard({ exp, index, total }) {
-  const cardRef = useRef(null)
-  const reduce = useReducedMotion()
-  const { label: typeLabel, Icon: TypeIcon } = typeMeta[exp.type] || typeMeta.organization
-  const isLead = exp.type === 'work' || exp.id === 1
-  const isCurrent = exp.period.includes('Present')
+const COLLAPSED_WIDTH = 150
+const PANEL_GAP = 16
+const ACCORDION_HEIGHT = 600
+const FLEX_EASE = 'cubic-bezier(0.22, 1, 0.36, 1)'
 
-  // Draws the connector segment between this entry and the next one as the
-  // reader scrolls through the card.
-  const { scrollYProgress } = useScroll({
-    target: cardRef,
-    offset: ['start 85%', 'end 55%'],
-  })
-  const lineScale = useTransform(scrollYProgress, [0, 1], [0, 1])
+const panelData = PANELS.map((panel) => ({
+  ...panel,
+  roles: experiences.filter((exp) => exp.type === panel.id),
+}))
 
-  const motionProps = reduce
-    ? { initial: false, animate: { opacity: 1 } }
-    : {
-        initial: { opacity: 0, y: 22 },
-        whileInView: { opacity: 1, y: 0 },
-        viewport: { once: true, amount: 0.08 },
-        exit: { opacity: 0, scale: 0.97 },
-      }
+function useIsDesktop() {
+  const [isDesktop, setIsDesktop] = useState(() =>
+    typeof window !== 'undefined' ? window.matchMedia('(min-width: 1024px)').matches : true
+  )
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return undefined
+    const mq = window.matchMedia('(min-width: 1024px)')
+    const onChange = (e) => setIsDesktop(e.matches)
+    setIsDesktop(mq.matches)
+    if (typeof mq.addEventListener === 'function') {
+      mq.addEventListener('change', onChange)
+      return () => mq.removeEventListener('change', onChange)
+    }
+    mq.addListener(onChange)
+    return () => mq.removeListener(onChange)
+  }, [])
+
+  return isDesktop
+}
+
+function usePrefersReducedMotion() {
+  const [reduce, setReduce] = useState(() =>
+    typeof window !== 'undefined'
+      ? window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      : false
+  )
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return undefined
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)')
+    const onChange = (e) => setReduce(e.matches)
+    setReduce(mq.matches)
+    if (typeof mq.addEventListener === 'function') {
+      mq.addEventListener('change', onChange)
+      return () => mq.removeEventListener('change', onChange)
+    }
+    mq.addListener(onChange)
+    return () => mq.removeListener(onChange)
+  }, [])
+
+  return reduce
+}
+
+function RoleItem({ exp, isOpen, onClick, forceRender, reduce }) {
+  const roleContentId = `exp-role-content-${exp.id}`
+  const roleBtnId = `exp-role-btn-${exp.id}`
 
   return (
-    <motion.div
-      ref={cardRef}
-      layout={!reduce}
-      {...motionProps}
-      transition={{ duration: reduce ? 0 : 0.45, ease: [0.22, 1, 0.36, 1] }}
-      className="experience-item relative flex gap-5 sm:gap-7"
-    >
-      {/* Timeline rail */}
-      <div className="flex flex-col items-center flex-shrink-0 pt-6 sm:pt-7">
-        <span
-          className={`experience-dot ${isCurrent ? 'experience-dot--current' : ''}`}
-          aria-hidden="true"
-        />
-        {index < total - 1 && (
-          <div className="timeline-line relative w-px flex-1 mt-3 min-h-[48px] bg-white/10 overflow-hidden" aria-hidden="true">
-            <motion.div
-              className="absolute inset-0 origin-top bg-gradient-to-b from-[#3B82F6] to-[#60A5FA]"
-              style={{ scaleY: reduce ? 1 : lineScale }}
-            />
-          </div>
-        )}
-      </div>
-
-      {/* Glass card */}
-      <article
-        className={`experience-card glass-card card-spot flex-1 p-6 sm:p-7 mb-6 rounded-2xl ${
-          isLead ? 'experience-card--lead' : ''
-        }`}
-        onPointerMove={handleSpotlight}
+    <li className="py-0">
+      <button
+        id={roleBtnId}
+        type="button"
+        aria-expanded={isOpen}
+        aria-controls={roleContentId}
+        onClick={() => onClick(exp.id)}
+        className="w-full flex flex-row items-center justify-between gap-4 px-4 py-3 text-left group focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#60A5FA] focus-visible:outline-offset-2 rounded-lg hover:bg-white/5 transition-colors"
+        style={{ height: '72px' }}
       >
-        <div className="flex flex-wrap items-center justify-between gap-2.5 mb-4">
-          <span className="inline-flex items-center gap-1.5 text-[11px] sm:text-xs font-semibold px-2.5 py-1 rounded-md bg-[#3B82F6]/15 text-[#60A5FA] border border-[#3B82F6]/30">
-            <TypeIcon size={13} aria-hidden="true" />
-            {typeLabel}
-          </span>
-          <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#A1A1AA] flex-shrink-0 px-2.5 py-1 rounded-lg bg-white/[0.06] border border-white/10 whitespace-nowrap">
+        <div className="min-w-0 flex-1 flex items-center gap-3">
+          <div>
+            <span className="block font-display font-medium text-base leading-snug text-[#F3F4F6]">
+              {exp.role}
+            </span>
+            <span className="block text-sm text-[#9CA3AA] font-medium mt-0.5 leading-snug">
+              {exp.organization}
+            </span>
+          </div>
+        </div>
+        <div className="flex items-center gap-3 flex-shrink-0">
+          <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#A1A1AA] px-2.5 py-1 rounded-lg bg-white/5 border border-white/10 whitespace-nowrap">
             <CalendarDays size={13} aria-hidden="true" />
             {exp.period}
           </span>
+          {!forceRender && (
+            <ChevronDown
+              size={17}
+              className={`text-[#9CA3AF] flex-shrink-0 transition-transform duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                isOpen ? 'rotate-180 text-[#93C5FD]' : 'group-hover:text-[#F3F4F6]'
+              }`}
+              aria-hidden="true"
+            />
+          )}
         </div>
+      </button>
 
-        <h3 className="font-display font-bold text-lg sm:text-[1.3rem] text-[#F3F4F6] leading-snug tracking-[-0.01em]">
-          {exp.role}
-        </h3>
-        <p className="text-[#A1A1AA] text-sm font-medium mt-1.5 leading-snug">
-          {exp.organization}
-        </p>
-
-        <p className="text-[#A1A1AA] text-sm leading-[1.75] mt-4 max-w-[68ch]">
-          {exp.description}
-        </p>
-
-        <div className="mt-5 pt-4 border-t border-white/10 flex flex-wrap gap-1.5">
-          {exp.tags.map((tag) => (
-            <span key={tag} className="chip text-[#D1D5DB]">
-              {tag}
-            </span>
-          ))}
+      {/* Smooth 0fr -> 1fr grid-template-rows reveal (max 160px), 0.4s, chevron rotates with it */}
+      <div
+        id={roleContentId}
+        role="region"
+        aria-labelledby={roleBtnId}
+        aria-hidden={!isOpen}
+        style={{
+          display: 'grid',
+          gridTemplateRows: isOpen ? '1fr' : '0fr',
+          opacity: isOpen ? 1 : 0,
+          maxHeight: isOpen ? '160px' : '0',
+          transition:
+            reduce || forceRender
+              ? 'none'
+              : `grid-template-rows 0.4s ${FLEX_EASE}, opacity 0.2s ease, max-height 0.4s ${FLEX_EASE}`,
+        }}
+      >
+        <div style={{ overflow: 'hidden', paddingTop: '8px' }}>
+          <p className="text-[#D4D7DE] text-sm leading-[1.6] max-w-[68ch]">
+            {exp.description}
+          </p>
+          {exp.tags?.length > 0 && (
+            <div className="mt-3 flex flex-wrap gap-1.5">
+              {exp.tags.map((tag) => (
+                <span key={tag} className="chip text-[#D1D5DB]">
+                  {tag}
+                </span>
+              ))}
+            </div>
+          )}
         </div>
-      </article>
-    </motion.div>
+      </div>
+    </li>
   )
 }
 
 export default function Experience() {
-  const [activeFilter, setActiveFilter] = useState('all')
-  const tabRefs = useRef([])
-  const reduce = useReducedMotion()
+  const [activePanelId, setActivePanelId] = useState('organization')
+  const [openRoleByPanel, setOpenRoleByPanel] = useState({})
+  const [openPanelWidth, setOpenPanelWidth] = useState(900)
+  const [prevActivePanelId, setPrevActivePanelId] = useState('organization')
+  const accordionRef = useRef(null)
+  const isDesktop = useIsDesktop()
+  const reduce = usePrefersReducedMotion()
   const { forceRender } = useExportPdf()
 
-  // Print and PDF export always include every role, even when a track filter
-  // is active on screen.
-  const effectiveFilter = forceRender ? 'all' : activeFilter
-  const visibleExperiences = effectiveFilter === 'all'
-    ? experiences
-    : experiences.filter((exp) => exp.type === effectiveFilter)
+  const desktopMode = isDesktop && !forceRender
 
-  const handleTabKeyDown = (e, index) => {
-    const last = trackFilters.length - 1
-    let nextIndex = null
-    if (e.key === 'ArrowDown' || e.key === 'ArrowRight') nextIndex = index === last ? 0 : index + 1
-    if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') nextIndex = index === 0 ? last : index - 1
-    if (e.key === 'Home') nextIndex = 0
-    if (e.key === 'End') nextIndex = last
-    if (nextIndex === null) return
-    e.preventDefault()
-    setActiveFilter(trackFilters[nextIndex].id)
-    tabRefs.current[nextIndex]?.focus()
+  useEffect(() => {
+    if (!desktopMode) return undefined
+    const node = accordionRef.current
+    if (!node) return undefined
+
+    const updateWidth = () => {
+      const containerW = node.clientWidth
+      const collapsedTotal = COLLAPSED_WIDTH * (panelData.length - 1)
+      const gapTotal = PANEL_GAP * (panelData.length - 1)
+      const target = Math.max(320, Math.floor(containerW - collapsedTotal - gapTotal))
+      setOpenPanelWidth(target)
+    }
+
+    updateWidth()
+    if (typeof ResizeObserver === 'undefined') {
+      window.addEventListener('resize', updateWidth)
+      return () => window.removeEventListener('resize', updateWidth)
+    }
+
+    const ro = new ResizeObserver(updateWidth)
+    ro.observe(node)
+    return () => ro.disconnect()
+  }, [desktopMode])
+
+  const handleToggleRole = (panelId, roleId) => {
+    setOpenRoleByPanel((prev) => ({
+      ...prev,
+      [panelId]: prev[panelId] === roleId ? null : roleId,
+    }))
+  }
+
+  const handlePanelClick = (panelId) => {
+    if (panelId !== activePanelId) {
+      setPrevActivePanelId(activePanelId)
+      setActivePanelId(panelId)
+    }
   }
 
   return (
@@ -152,85 +205,256 @@ export default function Experience() {
           </div>
           <p className="text-[#A1A1AA] text-base max-w-md leading-relaxed lg:text-right">
             Academic, organizational, and work roles from 2021 to present.
-            <span className="no-print"> Filter by track.</span>
+            <span className="no-print"> Select a track to explore.</span>
           </p>
         </Reveal>
 
-        <div className="experience-layout grid lg:grid-cols-[260px_minmax(0,1fr)] gap-8 lg:gap-10 items-start">
-          {/* Track filter: sticky glass panel on desktop, wrapped tabs on mobile */}
-          <aside className="no-print lg:sticky lg:top-32 w-full">
-            <div className="glass-card rounded-2xl p-4 sm:p-5">
-              <p className="section-label">Filter by track</p>
-              <div
-                className="mt-3.5 flex flex-wrap lg:flex-col gap-1.5"
-                role="tablist"
-                aria-label="Filter experience by track"
-              >
-                {trackFilters.map((filter, index) => {
-                  const isActive = activeFilter === filter.id
-                  return (
-                    <button
-                      key={filter.id}
-                      ref={(el) => { tabRefs.current[index] = el }}
-                      type="button"
-                      id={`experience-tab-${filter.id}`}
-                      role="tab"
-                      aria-selected={isActive}
-                      aria-controls="experience-panel"
-                      tabIndex={isActive ? 0 : -1}
-                      onClick={() => setActiveFilter(filter.id)}
-                      onKeyDown={(e) => handleTabKeyDown(e, index)}
-                      className={`relative inline-flex items-center justify-between gap-3 min-h-[44px] px-3.5 rounded-xl text-sm font-semibold text-left transition-colors duration-200 border ${
-                        isActive
-                          ? 'border-transparent text-[#F3F4F6]'
-                          : 'bg-white/[0.03] border-white/10 text-[#A1A1AA] hover:text-[#F3F4F6] hover:border-white/20'
-                      }`}
-                    >
-                      {isActive && (
-                        <motion.span
-                          layoutId="experienceFilterPill"
-                          className="absolute inset-0 rounded-xl bg-[#3B82F6]/15 border border-[#3B82F6]/45"
-                          transition={reduce ? { duration: 0 } : { type: 'spring', stiffness: 380, damping: 32 }}
-                          aria-hidden="true"
-                        />
-                      )}
-                      <span className="relative z-10">
-                        {filter.label}
-                        <span className="sr-only"> ({filter.count})</span>
-                      </span>
-                      <span
-                        className={`relative z-10 px-1.5 py-0.5 rounded-md text-[11px] tabular-nums ${
-                          isActive ? 'bg-[#3B82F6]/25 text-[#F3F4F6]' : 'bg-white/5 text-[#A1A1AA]'
-                        }`}
-                        aria-hidden="true"
-                      >
-                        {filter.count}
-                      </span>
-                    </button>
-                  )
-                })}
-              </div>
-              <p className="hidden lg:block mt-4 pt-4 border-t border-white/10 text-xs leading-relaxed text-[#A1A1AA]">
-                Showing <span className="font-semibold text-[#F3F4F6]">{visibleExperiences.length}</span> of {experiences.length} roles on the timeline.
-              </p>
-            </div>
-          </aside>
+        {/* Horizontal Accordion (fixed 600px desktop) / Vertical Accordion (<1024px) */}
+        <div
+          ref={accordionRef}
+          className={`experience-accordion flex ${desktopMode ? 'flex-row items-stretch' : 'flex-col'}`}
+          style={{
+            gap: `${PANEL_GAP}px`,
+            height: desktopMode ? `${ACCORDION_HEIGHT}px` : undefined,
+          }}
+        >
+          {panelData.map((panel, panelIndex) => {
+            const isOpen = forceRender || activePanelId === panel.id
+            const wasOpen = forceRender || prevActivePanelId === panel.id
+            const isOpening = isOpen && !wasOpen
+            const isClosing = !isOpen && wasOpen
+            const { Icon } = panel
+            const contentId = `experience-panel-content-${panel.id}`
+            const headerId = `experience-panel-header-${panel.id}`
+            const progressPct = ((panelIndex + 1) / panelData.length) * 100
+            const selectedRoleId = openRoleByPanel[panel.id]
 
-          {/* Timeline */}
-          <div
-            id="experience-panel"
-            role="tabpanel"
-            aria-labelledby={`experience-tab-${effectiveFilter}`}
-          >
-            <p className="sr-only" aria-live="polite">
-              Showing {visibleExperiences.length} of {experiences.length} roles
-            </p>
-            <AnimatePresence mode="popLayout">
-              {visibleExperiences.map((exp, i) => (
-                <ExperienceCard key={exp.id} exp={exp} index={i} total={visibleExperiences.length} />
-              ))}
-            </AnimatePresence>
-          </div>
+            if (desktopMode) {
+              return (
+                <div
+                  key={panel.id}
+                  onPointerMove={handleSpotlight}
+                  className={`experience-card glass-card card-spot rounded-2xl relative overflow-hidden ${
+                    isOpen ? 'border-[#93C5FD]/35' : ''
+                  }`}
+                  // B2: solid transparent background, no backdrop-filter
+                  style={{
+                    flexGrow: isOpen ? 1 : 0,
+                    flexShrink: 0,
+                    flexBasis: `${COLLAPSED_WIDTH}px`,
+                    minWidth: `${COLLAPSED_WIDTH}px`,
+                    height: `${ACCORDION_HEIGHT}px`,
+                    // B1: only flex-grow transition, 0.6s
+                    transition: reduce ? 'none' : `flex-grow 0.6s ${FLEX_EASE}`,
+                    background: 'rgba(10, 14, 24, 0.92)',
+                  }}
+                >
+                  {/* Collapsed vertical label overlay (150px) — full button */}
+                  <button
+                    id={!isOpen ? headerId : undefined}
+                    type="button"
+                    aria-expanded={false}
+                    aria-controls={contentId}
+                    aria-hidden={isOpen}
+                    tabIndex={!isOpen ? 0 : -1}
+                    onClick={() => handlePanelClick(panel.id)}
+                    className="absolute inset-0 z-10 flex flex-col items-center justify-between py-7 px-4 rounded-2xl group focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#60A5FA] focus-visible:outline-offset-[-3px]"
+                    style={{
+                      width: `${COLLAPSED_WIDTH}px`,
+                      opacity: isOpen ? 0 : 1,
+                      pointerEvents: isOpen ? 'none' : 'auto',
+                      transition: reduce
+                        ? 'none'
+                        : isOpen
+                          ? 'opacity 0.15s ease 0s'
+                          : 'opacity 0.3s ease 0.2s',
+                    }}
+                  >
+                    <div className="flex flex-col items-center gap-3">
+                      <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-md bg-[#3B82F6]/15 text-[#93C5FD] border border-[#3B82F6]/30 tabular-nums">
+                        {panel.number}
+                      </span>
+                      <Icon
+                        size={18}
+                        className="text-[#9CA3AF] group-hover:text-[#93C5FD] transition-colors"
+                        aria-hidden="true"
+                      />
+                      <span className="text-[11px] font-medium text-[#9CA3AF] tabular-nums">
+                        {panel.roles.length} {panel.roles.length === 1 ? 'role' : 'roles'}
+                      </span>
+                    </div>
+
+                    <span
+                      className="font-display font-bold text-xl tracking-[-0.01em] text-[#D4D7DE] group-hover:text-white transition-colors whitespace-nowrap"
+                      style={{
+                        writingMode: 'vertical-rl',
+                        transform: 'rotate(180deg)',
+                      }}
+                    >
+                      {panel.title}
+                    </span>
+                  </button>
+
+                  {/* Fixed-width open panel inner content */}
+                  <div
+                    aria-hidden={!isOpen}
+                    className="relative h-full flex flex-col"
+                    style={{
+                      width: `${openPanelWidth}px`,
+                      opacity: isOpen ? 1 : 0,
+                      pointerEvents: isOpen ? 'auto' : 'none',
+                      // B3: old content fade 0.15s; new content fade + rise 8px, 0.35s, delay 0.2s
+                      transition: reduce
+                        ? 'none'
+                        : isOpen
+                          ? 'opacity 0.35s ease 0.2s, transform 0.35s ease 0.2s'
+                          : 'opacity 0.15s ease 0s',
+                      transform: isOpen ? 'translateY(0)' : 'translateY(8px)',
+                    }}
+                  >
+                    {/* Fixed Header (110px) — full width button, no pointer blocking */}
+                    <button
+                      id={isOpen ? headerId : undefined}
+                      type="button"
+                      aria-expanded={true}
+                      aria-controls={contentId}
+                      tabIndex={isOpen ? 0 : -1}
+                      onClick={() => handlePanelClick(panel.id)}
+                      className="flex-shrink-0 w-full flex items-center justify-between gap-4 px-6 pt-4 pb-3 text-left rounded-t-2xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#60A5FA] focus-visible:outline-offset-[-3px]"
+                      style={{ height: '110px' }}
+                    >
+                      <div className="flex flex-col gap-1.5 min-w-0">
+                        <div className="flex items-center gap-2">
+                          <span className="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-md bg-[#3B82F6]/15 text-[#93C5FD] border border-[#3B82F6]/30 tabular-nums">
+                            <Icon size={13} aria-hidden="true" />
+                            {panel.number}
+                          </span>
+                          <span className="text-xs font-medium text-[#9CA3AF] tabular-nums">
+                            {panel.roles.length} {panel.roles.length === 1 ? 'role' : 'roles'}
+                          </span>
+                        </div>
+                        <h3 className="font-display font-bold text-[1.6rem] text-[#F3F4F6] leading-tight tracking-[-0.02em]">
+                          {panel.title}
+                        </h3>
+                      </div>
+                    </button>
+
+                    {/* Static divider bar */}
+                    <div className="flex-shrink-0 px-6">
+                      <div className="w-full h-px bg-white/10 overflow-hidden" aria-hidden="true">
+                        <div
+                          className="h-full bg-[#3B82F6]/70"
+                          style={{ width: `${progressPct}%` }}
+                        />
+                      </div>
+                    </div>
+
+                    {/* Role List — single column, no scroll, fixed height area */}
+                    <div
+                      id={contentId}
+                      role="region"
+                      aria-labelledby={headerId}
+                      className="flex-1 min-h-0 overflow-hidden px-6 pt-2"
+                    >
+                      <ul className="divide-y divide-white/10 h-full">
+                        {panel.roles.map((exp) => (
+                          <RoleItem
+                            key={exp.id}
+                            exp={exp}
+                            isOpen={selectedRoleId === exp.id}
+                            onClick={(roleId) => handleToggleRole(panel.id, roleId)}
+                            forceRender={forceRender}
+                            reduce={reduce}
+                          />
+                        ))}
+                      </ul>
+                    </div>
+                  </div>
+                </div>
+              )
+            }
+
+            // Mobile vertical accordion (< 1024px) & print mode
+            return (
+              <div
+                key={panel.id}
+                onPointerMove={handleSpotlight}
+                className={`experience-card glass-card card-spot rounded-2xl ${
+                  isOpen ? 'border-[#93C5FD]/35' : ''
+                }`}
+              >
+                <button
+                  id={headerId}
+                  type="button"
+                  aria-expanded={isOpen}
+                  aria-controls={contentId}
+                  onClick={() => setActivePanelId(panel.id)}
+                  className="w-full flex items-center justify-between gap-4 p-6 text-left rounded-t-2xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#60A5FA] focus-visible:outline-offset-[-3px]"
+                >
+                  <div className="flex flex-col gap-2 min-w-0">
+                    <div className="flex items-center gap-2.5">
+                      <span className="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-md bg-[#3B82F6]/15 text-[#93C5FD] border border-[#3B82F6]/30 tabular-nums">
+                        <Icon size={13} aria-hidden="true" />
+                        {panel.number}
+                      </span>
+                      <span className="text-xs font-medium text-[#9CA3AF] tabular-nums">
+                        {panel.roles.length} {panel.roles.length === 1 ? 'role' : 'roles'}
+                      </span>
+                    </div>
+                    <h3 className="font-display font-bold text-2xl text-[#F3F4F6] leading-tight tracking-[-0.02em]">
+                      {panel.title}
+                    </h3>
+                  </div>
+
+                  {!forceRender && (
+                    <ChevronDown
+                      size={20}
+                      className={`text-[#9CA3AF] flex-shrink-0 transition-transform duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                        isOpen ? 'rotate-180 text-[#93C5FD]' : ''
+                      }`}
+                      aria-hidden="true"
+                    />
+                  )}
+                </button>
+
+                <div
+                  id={contentId}
+                  role="region"
+                  aria-labelledby={headerId}
+                  aria-hidden={!isOpen}
+                  style={{
+                    display: 'grid',
+                    gridTemplateRows: isOpen ? '1fr' : '0fr',
+                    opacity: isOpen ? 1 : 0,
+                    transition:
+                      reduce || forceRender
+                        ? 'none'
+                        : `grid-template-rows 0.4s ${FLEX_EASE}, opacity 0.3s ease`,
+                  }}
+                >
+                  <div style={{ overflow: 'hidden' }}>
+                    <div className="px-6 pb-6">
+                      <div className="w-full h-px bg-white/10 mb-2 overflow-hidden" aria-hidden="true">
+                        <div className="h-full bg-[#3B82F6]/70" style={{ width: `${progressPct}%` }} />
+                      </div>
+                      <ul className="divide-y divide-white/10">
+                        {panel.roles.map((exp) => (
+                          <RoleItem
+                            key={exp.id}
+                            exp={exp}
+                            isOpen={forceRender || openRoleByPanel[panel.id] === exp.id}
+                            onClick={(roleId) => handleToggleRole(panel.id, roleId)}
+                            forceRender={forceRender}
+                            reduce={reduce}
+                          />
+                        ))}
+                      </ul>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )
+          })}
         </div>
       </div>
     </section>

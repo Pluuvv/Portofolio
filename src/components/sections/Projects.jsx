@@ -1,414 +1,373 @@
-import { useState, useRef, useCallback, forwardRef } from 'react'
-import { motion, AnimatePresence, useReducedMotion } from 'framer-motion'
-import { Github, ExternalLink, FileText, ChevronLeft, ChevronRight, Images } from 'lucide-react'
-import Reveal from '../ui/Reveal'
-import { handleSpotlight } from '../../lib/spotlight'
-import { useExportPdf } from '../../context/ExportContext'
-import { projects, projectFilters } from '../../data/projects'
+import { useState, useRef, useEffect } from "react";
+import { motion, useReducedMotion, useInView } from "framer-motion";
+import Reveal from "../ui/Reveal";
+import {
+  ChevronLeft,
+  ChevronRight,
+  X,
+  Github,
+  ExternalLink,
+  FileText,
+} from "lucide-react";
+import { useExportPdf } from "../../context/ExportContext";
+import { projects, projectFilters } from "../../data/projects";
 
-// ============================================================
-// SCREENSHOT CAROUSEL
-// User-controlled slideshow: no auto-advance, 44px arrow controls,
-// directional slide on Previous/Next.
-// ============================================================
-function ScreenshotCarousel({ screenshots, thumbnail, title, imageFit = 'cover' }) {
-  const reduce = useReducedMotion()
-  const slides = screenshots?.length > 0 ? screenshots : thumbnail ? [{ src: thumbnail, caption: title }] : []
-  const [idx, setIdx] = useState(0)
-  const [direction, setDirection] = useState(1)
-  const [loadedSrc, setLoadedSrc] = useState(null)
-  const [failedSrc, setFailedSrc] = useState(null)
+const shotsOf = (p) =>
+  p.screenshots?.length
+    ? p.screenshots
+    : [{ src: p.thumbnail, caption: p.title }];
 
-  const safeIdx = slides.length > 0 ? Math.min(idx, slides.length - 1) : 0
-  const slide = slides[safeIdx]
-  const loaded = slide ? loadedSrc === slide.src : false
-  const failed = slide ? failedSrc === slide.src : false
-
-  const next = useCallback(() => {
-    if (slides.length > 0) {
-      setDirection(1)
-      setIdx(i => (i + 1) % slides.length)
-    }
-  }, [slides.length])
-
-  const prev = useCallback(() => {
-    if (slides.length > 0) {
-      setDirection(-1)
-      setIdx(i => (i - 1 + slides.length) % slides.length)
-    }
-  }, [slides.length])
-
-  if (slides.length === 0) {
-    return (
-      <div className="w-full h-full flex items-center justify-center bg-[#111111] px-6 text-center text-sm text-[#9CA3AF]">
-        No preview available
-      </div>
-    )
-  }
-
-  const isContain = imageFit === 'contain'
-  const hasMultiple = slides.length > 1
-
+function Card({ project, onClick, tabIndex }) {
   return (
-    <div
-      className="relative w-full h-full overflow-hidden"
-      style={{ background: isContain ? '#111111' : '#080808' }}
-      role="group"
-      aria-roledescription="carousel"
-      aria-label={`${title} screenshots`}
+    <button
+      type="button"
+      onClick={onClick}
+      tabIndex={tabIndex}
+      className="block w-full text-left rounded-2xl border border-white/15 bg-[#0f1421] p-1.5 shadow-2xl focus-visible:outline focus-visible:outline-4 focus-visible:outline-[#60A5FA]"
     >
-      {/* Loading state */}
-      {!loaded && !failed && (
-        <div className="absolute inset-0 animate-shimmer" aria-hidden="true" />
-      )}
-
-      {/* Slides */}
-      <AnimatePresence mode="sync" initial={false}>
-        {!failed && (
-          <motion.img
-            key={slide.src}
-            src={slide.src}
-            alt={slide.caption ? `${title}: ${slide.caption}` : title}
-            width={1600}
-            height={900}
-            loading="lazy"
-            decoding="async"
-            onLoad={() => setLoadedSrc(slide.src)}
-            onError={() => setFailedSrc(slide.src)}
-            initial={reduce ? { opacity: 1 } : { opacity: 0, x: direction * 32 }}
-            animate={{ opacity: loaded ? 1 : 0, x: 0 }}
-            exit={reduce ? { opacity: 0 } : { opacity: 0, x: direction * -32 }}
-            transition={{ duration: reduce ? 0 : 0.3, ease: [0.22, 1, 0.36, 1] }}
-            className={`absolute inset-0 w-full h-full ${isContain ? 'object-contain p-2' : 'object-cover'}`}
-          />
-        )}
-      </AnimatePresence>
-
-      {/* Error fallback */}
-      {failed && (
-        <div className="absolute inset-0 flex items-center justify-center px-6 text-center text-sm text-[#9CA3AF]">
-          Preview image unavailable
-        </div>
-      )}
-
-      {/* Bottom scrim keeps the caption readable over screenshots */}
-      <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent pointer-events-none" aria-hidden="true" />
-
-      {/* Caption */}
-      {slide.caption && (
-        <div className="no-print absolute bottom-3 left-3 z-10 max-w-[65%]">
-          <span className="text-[11px] font-semibold text-white tracking-wide leading-snug">
-            {slide.caption}
-          </span>
-        </div>
-      )}
-
-      {/* Controls (only if multiple slides) */}
-      {hasMultiple && (
-        <>
-          <button
-            type="button"
-            onClick={(e) => { e.stopPropagation(); prev() }}
-            className="no-print absolute left-2 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full flex items-center justify-center bg-black/65 border border-white/20 text-white hover:bg-black/80 hover:border-white/40 transition-colors"
-            aria-label={`Previous screenshot for ${title}`}
-          >
-            <ChevronLeft size={18} aria-hidden="true" />
-          </button>
-          <button
-            type="button"
-            onClick={(e) => { e.stopPropagation(); next() }}
-            className="no-print absolute right-2 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full flex items-center justify-center bg-black/65 border border-white/20 text-white hover:bg-black/80 hover:border-white/40 transition-colors"
-            aria-label={`Next screenshot for ${title}`}
-          >
-            <ChevronRight size={18} aria-hidden="true" />
-          </button>
-
-          {/* Screenshot count badge */}
-          <div className="no-print absolute top-3 right-3 z-10 flex items-center gap-1 px-2 py-1 rounded-lg bg-black/65 border border-white/15">
-            <Images size={11} className="text-white/80" aria-hidden="true" />
-            <span className="text-[11px] text-white font-medium">{safeIdx + 1}/{slides.length}</span>
-          </div>
-        </>
-      )}
-    </div>
-  )
+      <img
+        src={project.thumbnail || shotsOf(project)[0].src}
+        alt=""
+        decoding="async"
+        draggable="false"
+        className="w-full aspect-[4/3] rounded-xl bg-[#111827]"
+        style={{ objectFit: project.imageFit || "cover" }}
+      />
+      <span className="flex items-center justify-between gap-3 px-3 py-3">
+        <span className="truncate text-sm font-semibold text-[#F3F4F6]">
+          {project.title}
+        </span>
+        <span className="shrink-0 rounded-md border border-[#3B82F6]/30 bg-[#3B82F6]/10 px-2.5 py-1 text-xs font-semibold text-[#60A5FA]">
+          {project.category}
+        </span>
+      </span>
+    </button>
+  );
 }
 
-// ============================================================
-// PROJECT CARD
-// ============================================================
-const ProjectCard = forwardRef(function ProjectCard({ project, index, large = false }, ref) {
-  const reduce = useReducedMotion()
-  const hasLinks = project.github || project.demo || project.caseStudy
+const EASE = [0.32, 0.72, 0, 1];
+
+function Detail({ project, onClose }) {
+  const ref = useRef(null);
+  const reduce = useReducedMotion();
+  const [closing, setClosing] = useState(false);
+  const links = [
+    [project.demo, "Live demo", ExternalLink],
+    [project.github, "Source code", Github],
+    [project.caseStudy, "Case study", FileText],
+  ].filter(([url]) => url);
+  const shots = shotsOf(project);
+  const [shot, setShot] = useState(0);
+
+  useEffect(() => {
+    ref.current.showModal();
+    const old = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = old;
+    };
+  }, []);
 
   return (
-    <motion.article
+    <dialog
       ref={ref}
-      layout
-      initial={reduce ? { opacity: 1 } : { opacity: 0, y: 22 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.08 }}
-      exit={reduce ? { opacity: 1 } : { opacity: 0, scale: 0.96 }}
-      transition={{
-        duration: reduce ? 0 : 0.45,
-        delay: reduce ? 0 : Math.min(index * 0.04, 0.16),
-        ease: [0.22, 1, 0.36, 1],
+      onClose={onClose}
+      data-lenis-prevent
+      aria-label={project.title}
+      onCancel={(e) => {
+        e.preventDefault();
+        setClosing(true);
       }}
-      onPointerMove={handleSpotlight}
-      className={`project-card glass-card card-spot group relative rounded-2xl overflow-hidden flex flex-col h-full ${
-        large ? 'project-featured md:col-span-2 md:flex-row' : ''
-      }`}
-      aria-label={`Project: ${project.title}`}
+      className="m-0 h-full max-h-none w-full max-w-none overflow-hidden bg-transparent p-0 backdrop:bg-transparent"
     >
-      {/* Screenshot carousel (height reserves space before load) */}
-      <div
-        className={`project-media relative overflow-hidden flex-shrink-0 ${
-          large ? 'h-[220px] md:h-auto md:min-h-[340px] md:w-[54%]' : 'h-[210px]'
-        }`}
-      >
-        <ScreenshotCarousel
-          screenshots={project.screenshots}
-          thumbnail={project.thumbnail}
-          title={project.title}
-          imageFit={project.imageFit}
-        />
-      </div>
-
-      {/* Card body */}
-      <div className="project-body flex flex-col flex-1 p-6 gap-4">
-
-        {/* Category & Year + Title & Subtitle */}
-        <div>
-          <div className="flex items-center justify-between gap-2 mb-2">
-            <span className="text-xs font-semibold px-2.5 py-0.5 rounded-md bg-[#3B82F6]/10 text-[#60A5FA] border border-[#3B82F6]/30">
-              {project.category}
-            </span>
-            <span className="text-xs font-medium text-[#9CA3AF]">{project.year}</span>
-          </div>
-          <h3
-            className="font-display font-bold text-[#F3F4F6] leading-snug mb-1"
-            style={{ fontSize: large ? '1.3rem' : '1.08rem' }}
+      <motion.div
+        className="absolute inset-0 bg-black/50"
+        onClick={() => setClosing(true)}
+        initial={{ opacity: 0 }}
+        animate={{ opacity: closing ? 0 : 1 }}
+        transition={{ duration: reduce ? 0 : 0.35 }}
+      />
+      <div className="pointer-events-none absolute inset-0 flex items-center justify-center p-3">
+        <motion.div
+          className="pointer-events-auto relative grid max-h-full w-full max-w-5xl gap-6 overflow-y-auto overscroll-contain rounded-3xl border border-white/15 bg-[#111827]/55 p-5 text-[#F3F4F6] shadow-2xl backdrop-blur-2xl md:grid-cols-[3fr_2fr] md:p-7"
+          initial={{ opacity: 0, y: reduce ? 0 : 40, scale: reduce ? 1 : 0.96 }}
+          animate={
+            closing
+              ? { opacity: 0, y: reduce ? 0 : 24, scale: reduce ? 1 : 0.97 }
+              : { opacity: 1, y: 0, scale: 1 }
+          }
+          transition={{ duration: reduce ? 0 : 0.4, ease: EASE }}
+          onAnimationComplete={() => closing && ref.current.close()}
+        >
+          <button
+            type="button"
+            onClick={() => setClosing(true)}
+            aria-label="Close details"
+            className="absolute right-3 top-3 z-10 grid h-11 w-11 place-items-center rounded-full border border-white/15 bg-black/50"
           >
-            {project.title}
-          </h3>
-          <p className="text-sm font-medium text-[#A1A1AA]">{project.subtitle}</p>
-        </div>
-
-        {/* Role */}
-        <p className="text-xs text-[#9CA3AF] font-medium">{project.role}</p>
-
-        {/* Description */}
-        <p className="text-sm text-[#A1A1AA] leading-relaxed flex-1">
-          {project.description}
-        </p>
-
-        {/* Outcome */}
-        {project.outcome && (
-          <p className="text-sm text-[#D1D5DB] leading-relaxed border-l-2 border-white/20 pl-3">
-            {project.outcome}
-          </p>
-        )}
-
-        {/* Tech stack */}
-        <div className="flex flex-wrap gap-1.5">
-          {project.technologies.slice(0, large ? 6 : 5).map((tech) => (
-            <span
-              key={tech}
-              className="text-xs px-2.5 py-1 rounded-md font-medium bg-white/5 border border-white/10 text-[#D1D5DB]"
+            <X size={18} />
+          </button>
+          <div className="self-center">
+            <img
+              src={shots[shot].src}
+              alt={shots[shot].caption}
+              className="aspect-[4/3] w-full rounded-2xl bg-black/40 object-contain"
+            />
+            <p
+              className="mt-3 text-sm font-medium text-[#D1D5DB]"
+              aria-live="polite"
             >
-              {tech}
-            </span>
-          ))}
-          {project.technologies.length > (large ? 6 : 5) && (
-            <span className="text-xs px-2.5 py-1 text-[#9CA3AF] font-medium">
-              +{project.technologies.length - (large ? 6 : 5)} more
-            </span>
-          )}
-        </div>
-
-        {/* Links */}
-        {hasLinks && (
-          <div className="no-print pt-2 border-t border-white/10 flex items-center gap-1 flex-wrap">
-            {project.github && (
-              <a
-                href={project.github}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={`View ${project.title} on GitHub (opens in new tab)`}
-                className="inline-flex items-center gap-1.5 min-h-[44px] text-xs font-medium text-[#D1D5DB] hover:text-white transition-colors px-3 rounded-lg hover:bg-white/5"
-              >
-                <Github size={14} aria-hidden="true" /> GitHub
-              </a>
-            )}
-            {project.demo && (
-              <a
-                href={project.demo}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={`Open live demo for ${project.title} (opens in new tab)`}
-                className="inline-flex items-center gap-1.5 min-h-[44px] text-xs font-medium text-[#D1D5DB] hover:text-white transition-colors px-3 rounded-lg hover:bg-white/5"
-              >
-                <ExternalLink size={14} aria-hidden="true" /> Live Demo
-              </a>
-            )}
-            {project.caseStudy && (
-              <a
-                href={project.caseStudy}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={`Read case study for ${project.title} (opens in new tab)`}
-                className="inline-flex items-center gap-1.5 min-h-[44px] text-xs font-medium text-[#D1D5DB] hover:text-white transition-colors px-3 rounded-lg hover:bg-white/5"
-              >
-                <FileText size={14} aria-hidden="true" /> Case Study
-              </a>
+              {shots[shot].caption}
+            </p>
+            {shots.length > 1 && (
+              <div className="mt-3 flex gap-2 overflow-x-auto">
+                {shots.map((sh, i) => (
+                  <button
+                    key={sh.src}
+                    type="button"
+                    onClick={() => setShot(i)}
+                    aria-label={sh.caption}
+                    aria-pressed={i === shot}
+                    className={`w-16 shrink-0 overflow-hidden rounded-lg border ${i === shot ? "border-[#60A5FA]" : "border-transparent opacity-50"}`}
+                  >
+                    <img
+                      src={sh.src}
+                      alt=""
+                      className="aspect-video w-full object-cover"
+                    />
+                  </button>
+                ))}
+              </div>
             )}
           </div>
-        )}
+          <div className="flex flex-col justify-center gap-4 md:pr-4">
+            <h3 className="font-display text-3xl font-bold leading-tight">
+              {project.title}
+            </h3>
+            <p className="leading-relaxed text-[#D1D5DB]">{project.subtitle}</p>
+            <p className="text-sm leading-relaxed text-[#A1A1AA]">
+              {project.description}
+            </p>
+            <p className="text-sm text-[#9CA3AF]">
+              {project.technologies.join(", ")}
+            </p>
+            <div className="flex flex-wrap gap-2">
+              {links.map(([url, label, Icon]) => (
+                <a
+                  key={label}
+                  href={url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-white/15 bg-white/10 px-4 text-sm font-semibold hover:bg-white/20"
+                >
+                  <Icon size={16} /> {label}
+                </a>
+              ))}
+            </div>
+          </div>
+        </motion.div>
       </div>
-    </motion.article>
-  )
-})
+    </dialog>
+  );
+}
 
-// ============================================================
-// PROJECTS SECTION
-// ============================================================
 export default function Projects() {
-  const [activeFilter, setActiveFilter] = useState('all')
-  const tabRefs = useRef([])
-  const { forceRender } = useExportPdf()
+  const [filter, setFilter] = useState("all");
+  const [active, setActive] = useState(0);
+  const [open, setOpen] = useState(null);
+  const startX = useRef(null);
+  const swiped = useRef(false);
+  const { forceRender } = useExportPdf();
+  // intro: cards fan out from the middle the first time they scroll into view
+  const carouselRef = useRef(null);
+  const seen = useInView(carouselRef, { once: true, amount: 0.4 });
+  const [introDone, setIntroDone] = useState(false);
+  useEffect(() => {
+    if (!seen) return;
+    const t = setTimeout(() => setIntroDone(true), 1200);
+    return () => clearTimeout(t);
+  }, [seen]);
+  const reduce = useReducedMotion();
 
-  // While preparing a print/PDF export the full project list is shown so a
-  // visitor filter never hides work from the exported document.
-  const effectiveFilter = forceRender ? 'all' : activeFilter
-
-  const filteredProjects = effectiveFilter === 'all'
-    ? projects
-    : projects.filter((p) => p.filterGroup === effectiveFilter)
-
-  const handleTabKeyDown = (e, index) => {
-    const last = projectFilters.length - 1
-    let nextIndex = null
-    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') nextIndex = index === last ? 0 : index + 1
-    if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') nextIndex = index === 0 ? last : index - 1
-    if (e.key === 'Home') nextIndex = 0
-    if (e.key === 'End') nextIndex = last
-    if (nextIndex === null) return
-    e.preventDefault()
-    setActiveFilter(projectFilters[nextIndex].id)
-    tabRefs.current[nextIndex]?.focus()
-  }
+  const list =
+    forceRender || filter === "all"
+      ? projects
+      : projects.filter((p) => p.filterGroup === filter);
+  // the loop needs at least 5 slides to look balanced, so short filters repeat
+  const slides = Array.from(
+    { length: Math.ceil(5 / list.length) },
+    () => list,
+  ).flat();
+  const n = slides.length;
+  const reach = list.length === 2 ? 1 : 2; // cards shown on each side
+  const go = (step) => setActive((a) => (a + step + n) % n);
+  // shortest distance from the active card, so the carousel loops
+  const offsetOf = (i) =>
+    ((i - active + n + Math.floor(n / 2)) % n) - Math.floor(n / 2);
+  const navBtn =
+    "grid h-11 w-11 place-items-center rounded-full bg-[#F3F4F6] text-[#111] hover:bg-white";
 
   return (
-    <section id="projects" className="section-padding relative" aria-label="Projects section">
-      <div className="max-w-7xl mx-auto px-6">
-        {/* Editorial split header: title left, context right */}
-        <Reveal className="grid lg:grid-cols-[1fr_auto] gap-6 lg:gap-12 items-end mb-8">
+    <section
+      id="projects"
+      className="section-padding relative overflow-hidden scroll-mt-24"
+      aria-label="Projects section"
+    >
+      <div className="mx-auto max-w-7xl px-6">
+        <Reveal className="mb-8 grid items-end gap-6 lg:grid-cols-[1fr_auto] lg:gap-12">
           <div className="flex flex-col gap-3">
             <span className="section-label">Work</span>
             <h2 className="section-title font-display">
               Selected <span className="text-accent">projects</span>
             </h2>
           </div>
-          <p className="text-[#A1A1AA] text-base max-w-md leading-relaxed lg:text-right">
-            {projects.length} shipped projects across data science, BI, data and cloud
-            engineering, and web and mobile apps. Filter by discipline.
+          <p className="max-w-md text-base leading-relaxed text-[#A1A1AA] lg:text-right">
+            {projects.length} shipped projects across data science, BI, data and
+            cloud engineering, and web and mobile apps. Filter by discipline.
           </p>
         </Reveal>
-
-        {/* Filter tabs + visible result count */}
-        <div className="no-print flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-10">
-          <div
-            className="flex flex-wrap items-center gap-2"
-            role="tablist"
-            aria-label="Filter projects by discipline"
-          >
-            {projectFilters.map((filter, index) => {
-              const count = filter.id === 'all'
-                ? projects.length
-                : projects.filter((p) => p.filterGroup === filter.id).length
-              const isActive = activeFilter === filter.id
-              return (
-                <button
-                  key={filter.id}
-                  ref={(el) => { tabRefs.current[index] = el }}
-                  type="button"
-                  id={`projects-tab-${filter.id}`}
-                  role="tab"
-                  aria-selected={isActive}
-                  aria-controls="projects-panel"
-                  tabIndex={isActive ? 0 : -1}
-                  onClick={() => setActiveFilter(filter.id)}
-                  onKeyDown={(e) => handleTabKeyDown(e, index)}
-                  className={`relative inline-flex items-center min-h-[44px] px-4 rounded-xl text-xs font-semibold transition-colors duration-200 border ${
-                    isActive
-                      ? 'border-transparent text-[#60A5FA]'
-                      : 'bg-white/5 border-white/10 text-[#A1A1AA] hover:text-[#F3F4F6] hover:border-white/20'
-                  }`}
-                >
-                  {isActive && (
-                    <motion.span
-                      layoutId="projectFilterPill"
-                      className="absolute inset-0 rounded-xl bg-[#3B82F6]/10 border border-[#3B82F6]/40"
-                      transition={{ type: 'spring', stiffness: 380, damping: 32 }}
-                      aria-hidden="true"
-                    />
-                  )}
-                  <span className="relative z-10 flex items-center gap-2">
-                    <span>{filter.label}</span>
-                    <span
-                      className={`px-1.5 py-0.5 rounded-md text-[11px] ${
-                        isActive ? 'bg-[#3B82F6]/20 text-[#60A5FA]' : 'bg-white/5 text-[#9CA3AF]'
-                      }`}
-                    >
-                      {count}
-                    </span>
-                  </span>
-                </button>
-              )
-            })}
-          </div>
-          <p className="text-sm text-[#9CA3AF]">
-            Showing {filteredProjects.length} of {projects.length} projects
-          </p>
-        </div>
-
-        {/* Project grid / empty state */}
         <div
-          id="projects-panel"
-          role="tabpanel"
-          aria-labelledby={`projects-tab-${activeFilter}`}
+          className="no-print flex flex-wrap gap-2"
+          role="group"
+          aria-label="Filter projects"
         >
-          {filteredProjects.length === 0 ? (
-            <div className="glass-card rounded-2xl p-10 flex flex-col items-center gap-3 text-center">
-              <p className="font-semibold text-[#F3F4F6]">No projects in this discipline yet.</p>
-              <p className="text-sm text-[#A1A1AA]">Switch to another discipline or view all projects.</p>
-              <button
-                type="button"
-                onClick={() => {
-                  setActiveFilter('all')
-                  tabRefs.current[0]?.focus()
-                }}
-                className="no-print mt-2 inline-flex items-center min-h-[44px] px-5 rounded-xl bg-[#F3F4F6] text-[#080808] text-sm font-semibold hover:bg-white transition-colors"
-              >
-                Show all projects
-              </button>
-            </div>
-          ) : (
-            <div className="projects-grid grid grid-cols-1 md:grid-cols-2 gap-8 items-stretch">
-              <AnimatePresence mode="popLayout">
-                {filteredProjects.map((project, i) => (
-                  <ProjectCard
-                    key={project.id}
-                    project={project}
-                    index={i}
-                    large={effectiveFilter === 'all' && i === 0}
-                  />
-                ))}
-              </AnimatePresence>
-            </div>
-          )}
+          {projectFilters.map((f) => (
+            <button
+              key={f.id}
+              type="button"
+              aria-pressed={filter === f.id}
+              onClick={() => {
+                setFilter(f.id);
+                setActive(0);
+              }}
+              className={`min-h-[44px] rounded-xl border px-4 text-xs font-semibold ${filter === f.id ? "border-[#3B82F6]/40 bg-[#3B82F6]/10 text-[#60A5FA]" : "border-white/10 bg-white/5 text-[#A1A1AA]"}`}
+            >
+              {f.label} (
+              {f.id === "all"
+                ? projects.length
+                : projects.filter((p) => p.filterGroup === f.id).length}
+              )
+            </button>
+          ))}
         </div>
       </div>
+
+      {forceRender ? (
+        <div className="mx-auto mt-8 grid max-w-5xl grid-cols-2 gap-6 px-6">
+          {list.map((p) => (
+            <div key={p.id}>
+              <Card project={p} />
+              <p className="mt-2 text-sm">{p.description}</p>
+            </div>
+          ))}
+        </div>
+      ) : (
+        <div
+          ref={carouselRef}
+          role="region"
+          aria-roledescription="carousel"
+          aria-label="Project cards"
+          onKeyDown={(e) => {
+            if (e.key === "ArrowLeft") go(-1);
+            if (e.key === "ArrowRight") go(1);
+          }}
+        >
+          <div
+            className="grid touch-pan-y py-12"
+            style={{ perspective: 1000 }}
+            onPointerDown={(e) => {
+              startX.current = e.clientX;
+              swiped.current = false;
+            }}
+            onPointerUp={(e) => {
+              const dx = e.clientX - startX.current;
+              if (Math.abs(dx) > 50) {
+                swiped.current = true;
+                go(dx < 0 ? 1 : -1);
+              }
+            }}
+          >
+            {slides.map((p, i) => {
+              const o = offsetOf(i);
+              return (
+                <motion.div
+                  key={`${p.id}-${i}`}
+                  className="col-start-1 row-start-1 w-[min(78vw,430px)] justify-self-center"
+                  initial={false}
+                  animate={
+                    seen || reduce
+                      ? {
+                          x: `${o * 98}%`,
+                          y: 0,
+                          rotateY: -o * 34,
+                          z: -Math.abs(o) * 60,
+                          scale: o === 0 ? 1.06 : 0.94,
+                          opacity: Math.abs(o) > reach ? 0 : 1,
+                        }
+                      : {
+                          x: "0%",
+                          y: 90,
+                          rotateY: 0,
+                          z: 0,
+                          scale: 0.8,
+                          opacity: 0,
+                        }
+                  }
+                  transition={
+                    reduce || Math.abs(o) > reach
+                      ? { duration: 0 }
+                      : {
+                          duration: 0.8,
+                          ease: EASE,
+                          delay: introDone ? 0 : Math.abs(o) * 0.15,
+                        }
+                  }
+                  style={{
+                    zIndex: 10 - Math.abs(o),
+                    willChange: "transform",
+                    pointerEvents: Math.abs(o) > reach ? "none" : "auto",
+                  }}
+                >
+                  <Card
+                    project={p}
+                    tabIndex={o === 0 ? 0 : -1}
+                    onClick={() => {
+                      if (swiped.current) return;
+                      o === 0 ? setOpen(p) : setActive(i);
+                    }}
+                  />
+                </motion.div>
+              );
+            })}
+          </div>
+          <div className="no-print flex items-center justify-center gap-4">
+            <button
+              type="button"
+              className={navBtn}
+              onClick={() => go(-1)}
+              aria-label="Previous project"
+            >
+              <ChevronLeft size={18} />
+            </button>
+            <p
+              className="min-w-[4rem] text-center text-sm text-[#D1D5DB]"
+              aria-live="polite"
+            >
+              {(active % list.length) + 1} / {list.length}
+            </p>
+            <button
+              type="button"
+              className={navBtn}
+              onClick={() => go(1)}
+              aria-label="Next project"
+            >
+              <ChevronRight size={18} />
+            </button>
+          </div>
+        </div>
+      )}
+
+      {open && <Detail project={open} onClose={() => setOpen(null)} />}
     </section>
-  )
+  );
 }

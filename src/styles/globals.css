@@ -537,6 +537,65 @@ textarea:disabled {
 }
 
 /* ============================================
+   3D CAROUSEL (Projects Section)
+   ============================================ */
+.carousel-container {
+  perspective: 1400px;
+  perspective-origin: 50% 50%;
+}
+
+.carousel-ring {
+  transform-style: preserve-3d;
+}
+
+.carousel-card {
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
+}
+
+.carousel-btn {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Smooth drag cursor */
+.carousel-container:active {
+  cursor: grabbing;
+}
+
+/* Modal backdrop blur */
+@supports (backdrop-filter: blur(1px)) {
+  .modal-backdrop {
+    backdrop-filter: blur(8px);
+  }
+}
+
+/* Hide scrollbar on modal open */
+body.modal-open {
+  overflow: hidden;
+}
+
+/* Carousel button focus states */
+.carousel-btn:focus-visible {
+  outline: 2px solid #60A5FA;
+  outline-offset: 2px;
+}
+
+/* Ensure carousel cards don't cause horizontal overflow */
+.carousel-container {
+  overflow: hidden;
+}
+
+/* Reduce motion for carousel */
+@media (prefers-reduced-motion: reduce) {
+  .carousel-ring,
+  .carousel-card,
+  .carousel-btn {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+/* ============================================
    PRINT / EXPORT TO PDF (white paper, legible text)
    Triggered by the Export to PDF action (window.print after all lazy
    sections mount) or the browser's Ctrl+P. See DESIGN.md.

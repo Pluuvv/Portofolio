@@ -60,6 +60,15 @@ function LazySection({ children, forceRender = false, id }) {
     }
     const node = ref.current;
     if (!node) return;
+
+    // Check if already in viewport (with generous margin)
+    const rect = node.getBoundingClientRect();
+    const viewportHeight = window.innerHeight || document.documentElement.clientHeight;
+    if (rect.top < viewportHeight + 500 && rect.bottom > -500) {
+      setShouldRender(true);
+      return;
+    }
+
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
@@ -67,7 +76,7 @@ function LazySection({ children, forceRender = false, id }) {
           observer.disconnect();
         }
       },
-      { rootMargin: "350px 0px" }
+      { rootMargin: "1000px 0px" }
     );
     observer.observe(node);
     return () => observer.disconnect();
@@ -84,7 +93,7 @@ function LazySection({ children, forceRender = false, id }) {
   }, [id]);
 
   return (
-    <div ref={ref}>
+    <div ref={ref} style={{ minHeight: shouldRender || forceRender ? 0 : '1px' }}>
       {shouldRender || forceRender ? (
         <Suspense fallback={null}>{children}</Suspense>
       ) : null}
