@@ -38,7 +38,7 @@ const quickFacts = [
 
 export default function Resume() {
   return (
-    <section id="resume" className="section-padding relative" aria-label="Resume section">
+    <section id="resume" className="section-padding relative section-full" aria-label="Resume section">
       {/* Resume PDF lives at public/assets/resume.pdf. Update the date line below when replacing it. */}
       <div className="max-w-7xl mx-auto px-6">
         <div className="resume-grid grid lg:grid-cols-[1fr_380px] gap-12 items-start">

@@ -119,6 +119,118 @@ textarea:disabled {
    ============================================ */
 .section-padding { padding: 88px 0; }
 
+/* Full-screen sections for desktop (>=1024px) */
+@media (min-width: 1024px) {
+  .section-full {
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    box-sizing: border-box;
+    padding-top: 96px; /* navbar height */
+    scroll-margin-top: 0;
+  }
+  .section-full > .max-w-7xl,
+  .section-full > div > .max-w-7xl {
+    width: 100%;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+}
+
+/* Hero specific: fit everything in 100svh while preserving 2-col grid */
+@media (min-width: 1024px) {
+  .hero-section {
+    min-height: 100svh;
+    max-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding-top: 96px;
+    padding-bottom: 20px;
+    scroll-margin-top: 0;
+    box-sizing: border-box;
+    overflow: hidden;
+  }
+  .hero-section > .max-w-7xl {
+    width: 100%;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 0;
+    max-height: 100%;
+    overflow: hidden;
+  }
+  /* hero-grid stays as grid (2-col), not flex column */
+  .hero-grid {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: clamp(8px, 2vh, 20px);
+    align-items: center;
+    min-height: 0;
+    max-height: 100%;
+  }
+  .hero-copy {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: clamp(4px, 1vh, 12px);
+    min-height: 0;
+  }
+  .hero-visual {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(3px, 0.8vh, 10px);
+    min-height: 0;
+  }
+  .hero-portrait {
+    height: clamp(180px, 34vh, 320px) !important;
+    max-height: 34vh !important;
+    width: auto !important;
+    max-width: clamp(160px, 29vw, 280px) !important;
+  }
+  .hero-focus {
+    margin-top: clamp(-25px, -4vh, -5px) !important;
+    max-width: clamp(220px, 28vw, 290px) !important;
+  }
+  .hero-meta {
+    margin-top: clamp(6px, 1.2vh, 14px) !important;
+  }
+  /* Reduce heading sizes to fit */
+  .hero-section h1 {
+    font-size: clamp(1.7rem, 3.2vw, 2.8rem) !important;
+    line-height: 0.94 !important;
+  }
+  .hero-section h1 span.block {
+    font-size: clamp(0.85rem, 1.6vw, 1.3rem) !important;
+  }
+  .hero-copy > p {
+    font-size: clamp(0.75rem, 1.1vw, 0.95rem) !important;
+  }
+  .hero-copy .no-print {
+    gap: clamp(3px, 0.6vw, 6px) !important;
+  }
+  .hero-copy .no-print button,
+  .hero-copy .no-print a {
+    padding: clamp(6px, 1vh, 9px) clamp(10px, 1.8vw, 18px) !important;
+    font-size: clamp(0.68rem, 0.95vw, 0.82rem) !important;
+    min-height: 34px !important;
+  }
+}
+
+/* Stats bar starts below first screen */
+@media (min-width: 1024px) {
+  #stats {
+    margin-top: 0;
+  }
+}
+
 /* ============================================
    AMBIENT BACKGROUND STAGE (R-01, R-29, R-40)
    Three soft cobalt gradient fields, no blur filters, transform-only drift

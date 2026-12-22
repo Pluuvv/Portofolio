@@ -43,7 +43,7 @@ export default function Skills() {
   }
 
   return (
-    <section id="skills" className="section-padding relative" aria-label="Skills section">
+    <section id="skills" className="section-padding relative section-full" aria-label="Skills section">
       <div className="max-w-7xl mx-auto px-6">
         {/* Compact header: the sidebar plus panel below carries the hierarchy */}
         <Reveal className="flex flex-col gap-3 mb-10">

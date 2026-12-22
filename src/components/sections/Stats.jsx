@@ -11,7 +11,8 @@ const cellBorders = [
 export default function Stats() {
   return (
     <section
-      className="stats-section relative z-10 -mt-8 lg:-mt-12 pb-2"
+      id="stats"
+      className="section-padding relative section-full"
       aria-label="Key academic and project metrics"
     >
       <div className="max-w-7xl mx-auto px-6">
