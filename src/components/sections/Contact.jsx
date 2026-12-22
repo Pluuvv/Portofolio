@@ -91,7 +91,7 @@ export default function Contact() {
     }`
 
   return (
-    <section id="contact" className="section-padding relative section-full" aria-label="Contact section">
+    <section id="contact" className="section-padding relative" aria-label="Contact section">
       <div className="max-w-7xl mx-auto px-6">
         <div className="contact-grid grid lg:grid-cols-[1fr_1.2fr] gap-12 lg:gap-16 items-start">
           {/* Left: info */}

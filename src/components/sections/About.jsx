@@ -16,7 +16,7 @@ const approaches = [
 
 export default function About() {
   return (
-    <section id="about" className="section-padding relative section-full" aria-label="About section">
+    <section id="about" className="section-padding relative" aria-label="About section">
       <div className="max-w-7xl mx-auto px-6">
         <div className="about-grid grid lg:grid-cols-[1.1fr_0.9fr] gap-16 items-start">
 
