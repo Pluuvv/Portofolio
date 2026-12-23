@@ -52,6 +52,18 @@ body {
   line-height: 1.6;
 }
 
+/* Anchor targets land below the fixed navbar instead of underneath it */
+#home,
+#about,
+#experience,
+#projects,
+#skills,
+#resume,
+#gallery,
+#contact {
+  scroll-margin-top: 6rem;
+}
+
 /* Explicit interaction cursors & keyboard focus visibility (R-32, R-39) */
 a[href],
 button:not(:disabled),

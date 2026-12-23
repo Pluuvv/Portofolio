@@ -1,4 +1,11 @@
 import { motion, useReducedMotion } from 'framer-motion'
+import {
+  REVEAL_DURATION,
+  REVEAL_EASE,
+  REVEAL_VIEWPORT,
+  REVEAL_Y,
+  staggerDelay,
+} from '../../lib/motion'
 
 const levelStyles = {
   Advanced: {
@@ -24,11 +31,23 @@ export default function SkillChip({ name, level, index = 0 }) {
 
   return (
     <motion.div
-      initial={reduce ? false : { opacity: 0, scale: 0.85 }}
-      whileInView={{ opacity: 1, scale: 1 }}
-      viewport={{ once: true }}
-      transition={{ duration: reduce ? 0 : 0.3, delay: reduce ? 0 : index * 0.04 }}
-      whileHover={reduce ? undefined : { scale: 1.03, y: -2 }}
+      initial={reduce ? false : { opacity: 0, y: REVEAL_Y }}
+      whileInView={reduce ? undefined : { opacity: 1, y: 0 }}
+      viewport={REVEAL_VIEWPORT}
+      transition={{
+        duration: reduce ? 0 : REVEAL_DURATION,
+        ease: REVEAL_EASE,
+        delay: reduce ? 0 : staggerDelay(index),
+      }}
+      whileHover={
+        reduce
+          ? undefined
+          : {
+              scale: 1.03,
+              y: -2,
+              transition: { duration: 0.2, ease: REVEAL_EASE, delay: 0 },
+            }
+      }
       className="inline-flex items-center gap-2 px-3 py-2 rounded-xl text-sm font-medium cursor-default bg-white/[0.06] border border-white/10"
     >
       <span className="text-[#F3F4F6]">{name}</span>

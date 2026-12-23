@@ -94,10 +94,11 @@ export default function Navbar() {
               {navLinks.map((link) => {
                 const isActive = activeSection === link.href.replace('#', '')
                 return (
-                  <a
+                  <motion.a
                     key={link.href}
                     href={link.href}
                     onClick={(e) => { e.preventDefault(); handleNavClick(link.href) }}
+                    whileTap={{ scale: 0.97 }}
                     className={`
                       relative inline-flex items-center min-h-[44px] px-2.5 text-sm font-medium rounded-lg transition-colors duration-200
                       ${isActive ? 'text-[#F3F4F6]' : 'text-[#A1A1AA] hover:text-[#F3F4F6]'}
@@ -112,7 +113,7 @@ export default function Navbar() {
                       />
                     )}
                     <span className="relative z-10">{link.label}</span>
-                  </a>
+                  </motion.a>
                 )
               })}
             </div>
@@ -152,14 +153,15 @@ export default function Navbar() {
             animate={{ opacity: 1, y: 0 }}
             exit={reduce ? { opacity: 1 } : { opacity: 0, y: -12 }}
             transition={{ duration: reduce ? 0 : 0.2 }}
-            className="fixed inset-x-4 top-20 z-40 rounded-xl surface-2 p-5 lg:hidden shadow-[0_16px_40px_rgba(0,0,0,0.65)]"
+            className="fixed inset-x-4 top-20 z-40 rounded-xl surface-2 p-5 lg:hidden shadow-[0_16px_40px_rgba(0,0,0,0.65)] max-h-[calc(100dvh_-_6rem)] overflow-y-auto overscroll-contain"
           >
             <div className="flex flex-col gap-1">
               {navLinks.map((link) => (
-                <a
+                <motion.a
                   key={link.href}
                   href={link.href}
                   onClick={(e) => { e.preventDefault(); handleNavClick(link.href) }}
+                  whileTap={{ scale: 0.97 }}
                   className={`px-4 py-3 rounded-lg text-sm font-medium transition-colors min-h-[44px] flex items-center ${
                     activeSection === link.href.replace('#', '')
                       ? 'bg-white/10 text-[#F3F4F6]'
@@ -167,7 +169,7 @@ export default function Navbar() {
                   }`}
                 >
                   {link.label}
-                </a>
+                </motion.a>
               ))}
               <div className="mt-3 pt-3 border-t border-white/10 flex flex-col gap-3">
                 <a

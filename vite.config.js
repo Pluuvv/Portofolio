@@ -8,6 +8,10 @@ const base = process.env.GITHUB_PAGES === "true" ? "/Portofolio/" : "./";
 export default defineConfig({
   plugins: [react()],
   base,
+  // Expose the dev/preview server on the local network so phones and tablets
+  // on the same Wi-Fi can open the portfolio.
+  server: { host: true },
+  preview: { host: true },
   build: {
     outDir: "dist",
     assetsDir: "assets",

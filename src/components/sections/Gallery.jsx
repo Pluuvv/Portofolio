@@ -3,6 +3,13 @@ import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { Play, ZoomIn } from "lucide-react";
 import GalleryLightbox from "../ui/GalleryLightbox";
 import Reveal from "../ui/Reveal";
+import {
+  REVEAL_DURATION,
+  REVEAL_EASE,
+  REVEAL_VIEWPORT,
+  REVEAL_Y,
+  staggerDelay,
+} from "../../lib/motion";
 import { handleSpotlight } from "../../lib/spotlight";
 import {
   galleryCategories,
@@ -23,11 +30,22 @@ function PhotoItem({ item, index, onClick }) {
   return (
     <motion.button
       type="button"
-      initial={reduce ? false : { opacity: 0, y: 12, scale: 0.97 }}
-      whileInView={{ opacity: 1, y: 0, scale: 1 }}
-      viewport={{ once: true, amount: 0.05 }}
-      transition={{ duration: reduce ? 0 : 0.35, delay: reduce ? 0 : Math.min(index * 0.015, 0.25) }}
-      whileHover={reduce ? undefined : { scale: 1.03 }}
+      initial={reduce ? false : { opacity: 0, y: REVEAL_Y }}
+      whileInView={reduce ? undefined : { opacity: 1, y: 0 }}
+      viewport={REVEAL_VIEWPORT}
+      transition={{
+        duration: reduce ? 0 : REVEAL_DURATION,
+        delay: reduce ? 0 : staggerDelay(index),
+        ease: REVEAL_EASE,
+      }}
+      whileHover={
+        reduce
+          ? undefined
+          : {
+              scale: 1.03,
+              transition: { duration: 0.25, ease: REVEAL_EASE, delay: 0 },
+            }
+      }
       onClick={() => onClick(index)}
       className="group relative w-full rounded-xl overflow-hidden aspect-square bg-white/[0.04] border border-white/10"
       aria-label={`Open ${item.alt} in lightbox`}
@@ -81,10 +99,14 @@ function VideoItem({ item, index }) {
 
   return (
     <motion.article
-      initial={reduce ? false : { opacity: 0, y: 20 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.1 }}
-      transition={{ duration: reduce ? 0 : 0.4, delay: reduce ? 0 : Math.min(index * 0.05, 0.3), ease: [0.22, 1, 0.36, 1] }}
+      initial={reduce ? false : { opacity: 0, y: REVEAL_Y }}
+      whileInView={reduce ? undefined : { opacity: 1, y: 0 }}
+      viewport={REVEAL_VIEWPORT}
+      transition={{
+        duration: reduce ? 0 : REVEAL_DURATION,
+        delay: reduce ? 0 : staggerDelay(index),
+        ease: REVEAL_EASE,
+      }}
       onPointerMove={handleSpotlight}
       className="group glass-card card-spot rounded-2xl overflow-hidden flex flex-col"
     >
@@ -164,10 +186,14 @@ function CreativeItem({ item, index }) {
   return (
     <Wrapper
       {...linkProps}
-      initial={reduce ? false : { opacity: 0, y: 20 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.1 }}
-      transition={{ duration: reduce ? 0 : 0.4, delay: reduce ? 0 : Math.min(index * 0.05, 0.3), ease: [0.22, 1, 0.36, 1] }}
+      initial={reduce ? false : { opacity: 0, y: REVEAL_Y }}
+      whileInView={reduce ? undefined : { opacity: 1, y: 0 }}
+      viewport={REVEAL_VIEWPORT}
+      transition={{
+        duration: reduce ? 0 : REVEAL_DURATION,
+        delay: reduce ? 0 : staggerDelay(index),
+        ease: REVEAL_EASE,
+      }}
       onPointerMove={handleSpotlight}
       className="group glass-card card-spot rounded-2xl overflow-hidden flex flex-col"
     >

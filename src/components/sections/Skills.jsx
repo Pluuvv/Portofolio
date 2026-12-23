@@ -2,6 +2,7 @@ import { useState, useRef } from 'react'
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion'
 import SkillChip from '../ui/SkillChip'
 import Reveal from '../ui/Reveal'
+import { staggerDelay } from '../../lib/motion'
 import { handleSpotlight } from '../../lib/spotlight'
 import { skillCategories } from '../../data/skills'
 
@@ -56,7 +57,8 @@ export default function Skills() {
         <div className="no-print grid lg:grid-cols-[260px_1fr] gap-8 items-start">
 
           {/* Category tabs: vertical sidebar on desktop, scrollable row on mobile */}
-          <div
+          <Reveal
+            delay={staggerDelay(0)}
             className="lg:sticky lg:top-28 flex flex-row lg:flex-col gap-2 overflow-x-auto lg:overflow-visible pb-2 lg:pb-0"
             role="tablist"
             aria-label="Skill categories"
@@ -100,11 +102,12 @@ export default function Skills() {
                 </motion.button>
               )
             })}
-          </div>
+          </Reveal>
 
           {/* Skills panel */}
-          <AnimatePresence mode="wait">
-            <motion.div
+          <Reveal delay={staggerDelay(1)} className="min-w-0">
+            <AnimatePresence mode="wait">
+              <motion.div
               key={activeCategory}
               id="skills-panel"
               role="tabpanel"
@@ -155,7 +158,8 @@ export default function Skills() {
                 })}
               </div>
             </motion.div>
-          </AnimatePresence>
+            </AnimatePresence>
+          </Reveal>
         </div>
 
         {/* Print/PDF view lists every category instead of only the active tab */}

@@ -3,6 +3,7 @@ import { motion } from 'framer-motion'
 import { Send, Github, Instagram, Linkedin, Mail } from 'lucide-react'
 import MagneticButton from '../ui/MagneticButton'
 import Reveal from '../ui/Reveal'
+import { staggerDelay } from '../../lib/motion'
 import { handleSpotlight } from '../../lib/spotlight'
 
 const CONTACT_EMAIL = 'yanuararifinilham2019@gmail.com'
@@ -108,7 +109,7 @@ export default function Contact() {
             </Reveal>
 
             {/* Flat metadata strip: location and availability without a badge */}
-            <Reveal delay={0.06} as="dl" className="grid grid-cols-1 sm:grid-cols-2 gap-6 py-6 border-y border-white/10">
+            <Reveal delay={staggerDelay(1)} as="dl" className="grid grid-cols-1 sm:grid-cols-2 gap-6 py-6 border-y border-white/10">
               <div className="flex flex-col gap-1">
                 <dt className="text-xs font-semibold text-[#9CA3AF]">Based in</dt>
                 <dd className="text-sm font-medium text-[#F3F4F6]">Jakarta, Indonesia (open to remote)</dd>
@@ -120,7 +121,7 @@ export default function Contact() {
             </Reveal>
 
             {/* Socials */}
-            <Reveal delay={0.1} className="no-print flex flex-col gap-3">
+            <Reveal delay={staggerDelay(2)} className="no-print flex flex-col gap-3">
               <h3 className="text-sm font-semibold text-[#F3F4F6]">Find me on</h3>
               {socials.map(({ icon: Icon, label, handle, href }) => {
                 const isExternal = href.startsWith('http')
@@ -150,7 +151,7 @@ export default function Contact() {
 
           {/* Right: form card */}
           <Reveal
-            delay={0.1}
+            delay={staggerDelay(1)}
             onPointerMove={handleSpotlight}
             className="no-print glass-card card-spot rounded-2xl p-6 sm:p-8"
           >

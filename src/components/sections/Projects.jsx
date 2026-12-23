@@ -135,8 +135,8 @@ function Detail({ project, onClose }) {
                       alt=""
                       className="aspect-video w-full object-cover"
                     />
-                  </button>
-                ))}
+                </button>
+            ))}
               </div>
             )}
           </div>
@@ -232,9 +232,10 @@ export default function Projects() {
           aria-label="Filter projects"
         >
           {projectFilters.map((f) => (
-            <button
+            <motion.button
               key={f.id}
               type="button"
+              whileTap={{ scale: 0.96 }}
               aria-pressed={filter === f.id}
               onClick={() => {
                 setFilter(f.id);
@@ -247,7 +248,7 @@ export default function Projects() {
                 ? projects.length
                 : projects.filter((p) => p.filterGroup === f.id).length}
               )
-            </button>
+            </motion.button>
           ))}
         </div>
       </div>

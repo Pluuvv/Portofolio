@@ -1,4 +1,5 @@
 import Reveal from '../ui/Reveal'
+import { staggerDelay } from '../../lib/motion'
 import { handleSpotlight } from '../../lib/spotlight'
 
 const disciplines = [
@@ -29,7 +30,7 @@ export default function About() {
               </h2>
             </Reveal>
 
-            <Reveal delay={0.08} className="flex flex-col gap-5 text-[#A1A1AA] text-base sm:text-lg leading-relaxed">
+            <Reveal delay={staggerDelay(1)} className="flex flex-col gap-5 text-[#A1A1AA] text-base sm:text-lg leading-relaxed">
               <p>
                 I am <span className="text-[#F3F4F6] font-semibold">Yanuar Arifin Ilham</span>, an Information Systems
                 student at <span className="text-[#F3F4F6]">UPN Veteran Jakarta</span> (GPA 3.86) building
@@ -49,7 +50,7 @@ export default function About() {
             </Reveal>
 
             {/* Identity tags */}
-            <Reveal delay={0.12} className="flex flex-wrap gap-2">
+            <Reveal delay={staggerDelay(2)} className="flex flex-wrap gap-2">
               {[
                 'Jakarta, Indonesia',
                 '3rd Year (GPA 3.86)',
@@ -65,7 +66,7 @@ export default function About() {
 
             <Reveal
               as="blockquote"
-              delay={0.16}
+              delay={staggerDelay(3)}
               className="pl-4 border-l-2 border-[#3B82F6] text-[#A1A1AA] text-base leading-relaxed italic"
             >
               "Translating complex operational requirements into verifiable, data-driven digital solutions."
@@ -74,7 +75,7 @@ export default function About() {
 
           {/* Right: glass discipline panel + working approach */}
           <div className="flex flex-col gap-10">
-            <Reveal delay={0.1}>
+            <Reveal delay={staggerDelay(0)}>
               <span className="section-label block mb-4">Disciplines</span>
               <div
                 className="glass-card card-spot rounded-2xl p-6 sm:p-8"
@@ -91,7 +92,7 @@ export default function About() {
               </div>
             </Reveal>
 
-            <Reveal delay={0.16}>
+            <Reveal delay={staggerDelay(1)}>
               <span className="section-label block mb-4">Working Approach</span>
               <div className="flex flex-col gap-4">
                 {approaches.map(({ title, body }) => (

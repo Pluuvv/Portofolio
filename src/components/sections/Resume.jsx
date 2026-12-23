@@ -1,6 +1,7 @@
 ﻿import { Download, FileText } from 'lucide-react'
 import MagneticButton from '../ui/MagneticButton'
 import Reveal from '../ui/Reveal'
+import { staggerDelay } from '../../lib/motion'
 import { handleSpotlight } from '../../lib/spotlight'
 
 const resumeHighlights = [
@@ -61,7 +62,12 @@ export default function Resume() {
                     {section.items.map((item, itemIndex) => (
                       <Reveal
                         key={`${section.category}-${item.title}`}
-                        delay={Math.min((sectionIndex * 2 + itemIndex) * 0.04, 0.2)}
+                        delay={staggerDelay(
+                          resumeHighlights
+                            .slice(0, sectionIndex)
+                            .reduce((count, group) => count + group.items.length, 0) +
+                            itemIndex
+                        )}
                         onPointerMove={handleSpotlight}
                         className="resume-highlight glass-card card-spot rounded-2xl px-5 py-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2"
                       >
@@ -83,7 +89,7 @@ export default function Resume() {
           {/* Right: single action card + quick facts */}
           <div className="resume-side lg:sticky lg:top-28 flex flex-col gap-4">
             <Reveal
-              delay={0.08}
+              delay={staggerDelay(0)}
               onPointerMove={handleSpotlight}
               className="no-print glass-card card-spot rounded-2xl p-8 flex flex-col gap-6"
             >
@@ -119,7 +125,7 @@ export default function Resume() {
             </Reveal>
 
             {/* Quick facts */}
-            <Reveal delay={0.14} className="glass-card rounded-2xl p-6 flex flex-col gap-4">
+            <Reveal delay={staggerDelay(1)} className="glass-card rounded-2xl p-6 flex flex-col gap-4">
               <h4 className="font-semibold text-sm text-[#F3F4F6]">Quick facts</h4>
               {/* Confirm these details are current before publishing. */}
               {quickFacts.map(({ label, value }) => (

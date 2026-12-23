@@ -1,4 +1,6 @@
 import AnimatedCounter from "../ui/AnimatedCounter";
+import Reveal from "../ui/Reveal";
+import { staggerDelay } from "../../lib/motion";
 import { stats } from "../../data/skills";
 
 const cellBorders = [
@@ -15,10 +17,11 @@ export default function Stats() {
       aria-label="Key academic and project metrics"
     >
       <div className="max-w-7xl mx-auto px-6">
-        <div className="stats-grid glass-card rounded-2xl overflow-hidden grid grid-cols-2 lg:grid-cols-4">
+        <div className="glass-card rounded-2xl overflow-hidden grid grid-cols-2 lg:grid-cols-4">
           {stats.map((stat, i) => (
-            <div
+            <Reveal
               key={stat.label}
+              delay={staggerDelay(i)}
               className={`py-8 px-4 sm:px-6 flex flex-col gap-1.5 ${cellBorders[i] || ""}`}
             >
               <div className="text-3xl sm:text-4xl font-extrabold font-display tracking-tight text-[#F3F4F6] leading-none">
@@ -34,7 +37,7 @@ export default function Stats() {
               <div className="text-sm font-medium text-[#A1A1AA]">
                 {stat.label}
               </div>
-            </div>
+            </Reveal>
           ))}
         </div>
       </div>

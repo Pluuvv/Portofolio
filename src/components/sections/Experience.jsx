@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { Briefcase, Building2, CalendarDays, ChevronDown, GraduationCap } from 'lucide-react'
 import Reveal from '../ui/Reveal'
+import { staggerDelay } from '../../lib/motion'
 import { handleSpotlight } from '../../lib/spotlight'
 import { useExportPdf } from '../../context/ExportContext'
 import { experiences } from '../../data/experience'
@@ -77,8 +78,7 @@ function RoleItem({ exp, isOpen, onClick, forceRender, reduce }) {
         aria-expanded={isOpen}
         aria-controls={roleContentId}
         onClick={() => onClick(exp.id)}
-        className="w-full flex flex-row items-center justify-between gap-4 px-4 py-3 text-left group focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#60A5FA] focus-visible:outline-offset-2 rounded-lg hover:bg-white/5 transition-colors"
-        style={{ height: '72px' }}
+        className="w-full min-h-[72px] flex flex-col items-stretch gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-4 px-4 py-3 text-left group focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#60A5FA] focus-visible:outline-offset-2 rounded-lg hover:bg-white/5 transition-colors"
       >
         <div className="min-w-0 flex-1 flex items-center gap-3">
           <div>
@@ -90,7 +90,7 @@ function RoleItem({ exp, isOpen, onClick, forceRender, reduce }) {
             </span>
           </div>
         </div>
-        <div className="flex items-center gap-3 flex-shrink-0">
+        <div className="flex items-center justify-between gap-3 flex-shrink-0">
           <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#A1A1AA] px-2.5 py-1 rounded-lg bg-white/5 border border-white/10 whitespace-nowrap">
             <CalendarDays size={13} aria-hidden="true" />
             {exp.period}
@@ -231,8 +231,9 @@ export default function Experience() {
 
             if (desktopMode) {
               return (
-                <div
+                <Reveal
                   key={panel.id}
+                  delay={staggerDelay(panelIndex)}
                   onPointerMove={handleSpotlight}
                   className={`experience-card glass-card card-spot rounded-2xl relative overflow-hidden ${
                     isOpen ? 'border-[#93C5FD]/35' : ''
@@ -370,14 +371,15 @@ export default function Experience() {
                       </ul>
                     </div>
                   </div>
-                </div>
+                </Reveal>
               )
             }
 
             // Mobile vertical accordion (< 1024px) & print mode
             return (
-              <div
+              <Reveal
                 key={panel.id}
+                delay={staggerDelay(panelIndex)}
                 onPointerMove={handleSpotlight}
                 className={`experience-card glass-card card-spot rounded-2xl ${
                   isOpen ? 'border-[#93C5FD]/35' : ''
@@ -452,7 +454,7 @@ export default function Experience() {
                     </div>
                   </div>
                 </div>
-              </div>
+              </Reveal>
             )
           })}
         </div>
